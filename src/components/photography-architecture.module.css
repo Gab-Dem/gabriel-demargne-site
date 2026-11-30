@@ -1,0 +1,1073 @@
+/*
+ * Experimental "Architecture Style" photography pages (index and galleries).
+ * Fixed structure, wide screens: 6 columns, 32px margins, 10px gutter (the tight gap).
+ * Sizes are given at a 1440px-wide window; above that everything scales up with the window
+ * (--px). Anchors, all fixed while the page scrolls:
+ *   furniture   corners of the text side: Return top left, name top right, counter
+ *               bottom left, contact bottom right; one border (the 32px margin) all round
+ *               the text side, also the photo column's top and bottom padding
+ *   start line  106px from the top, 64px below Return: the contents begin here, at the left
+ *               page edge (text sits at the side; photos float in the page)
+ *   bottom line 32px above the foot of the screen: the counter and contact rest here
+ * Moving: one column of photos and their labels in columns 3–6. Each photo is its own
+ * group, so they sit one far gap apart: a quarter of the screen, never under 160px.
+ * Labels sit a tight gap from their photo: above a landscape, top right of a portrait.
+ * A photo is annotated on that one edge only.
+ */
+
+/* The site locks html/body scrolling by default (globals.css); these pages scroll. */
+:global(html):has(.root),
+:global(body):has(.root) {
+  overflow-x: hidden;
+  overflow-y: auto;
+  background: #f7f7f7;
+}
+
+/* Smooth jumps, except for people who ask their device to reduce motion. */
+@media (prefers-reduced-motion: no-preference) {
+  :global(html):has(.root) {
+    scroll-behavior: smooth;
+  }
+}
+
+/* Phone-only controls: hidden on wide screens. */
+.strip,
+.sheet,
+.counterInline {
+  display: none;
+}
+
+.root {
+  /* Scale unit: 1px up to a 1440px-wide window, then growing with the window, so on large
+   * screens the whole composition (margins, columns, type, gaps) scales up together. */
+  --px: calc(max(1440px, 100cqw) / 1440);
+  --m: calc(32 * var(--px));
+  --g: calc(10 * var(--px));
+  /* Gap between a photo and its label: the tight gap, so the label stays attached. */
+  --label-gap: var(--g);
+  --far: max(calc(160 * var(--px)), calc(var(--page) * 0.25));
+  --w: 100cqw;
+  --col: calc((var(--w) - 2 * var(--m) - 5 * var(--g)) / 6);
+  --page: max(100svh, 640px);
+  /* One border around the text side: the page margin. Furniture sits this far from the
+   * top, bottom and left of the window and from the photo column; the photo column has the
+   * same padding at its top and bottom. */
+  --edge: var(--m);
+  --top: var(--edge);
+  /* Text start line: a fixed 64px below the corner furniture (Return, 10px tall), so it
+   * keeps the same relation to it at any window height: 106px from the top. */
+  --start: calc(var(--top) + 74 * var(--px));
+  --foot: var(--edge);
+
+  container-type: inline-size;
+  min-height: 100svh;
+  margin: 0;
+  overflow-x: clip;
+  background: #f7f7f7;
+  color: #111111;
+  font-family: Inter, "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-size: calc(14 * var(--px));
+  font-weight: 400;
+  line-height: 1.45;
+}
+
+.root a {
+  color: inherit;
+  text-decoration: none;
+  transition: color 120ms ease;
+}
+
+/* Hover is a shade change only; colour still comes only from the photographs. */
+.root a:hover,
+.root a:hover b {
+  color: #8a8a8a;
+}
+
+/* Keyboard focus keeps an underline, as on the rest of the site. */
+.root a:focus-visible {
+  outline: none;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+}
+
+.root a:has(img):focus-visible {
+  outline: 1px solid #111111;
+  outline-offset: 2px;
+}
+
+/* Left edge of column --c. */
+.contents {
+  left: calc(var(--m) + (var(--c) - 1) * (var(--col) + var(--g)));
+}
+
+/* Page furniture: tiny, letterspaced, fixed at the corners of the text side (columns 1–2).
+ * There is no header strip: nothing fixed sits above the photos, which scroll off the top
+ * of the window. Right-hand items end one border (--edge) before the photo column, so the
+ * text side has the same border on all four sides. */
+.furniture a {
+  position: fixed;
+  z-index: 10;
+  font-size: calc(10 * var(--px));
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.furnitureBack {
+  top: var(--top);
+  left: var(--m);
+}
+
+.furnitureName {
+  top: var(--top);
+  left: calc(var(--m) + 2 * (var(--col) + var(--g)) - var(--edge));
+  transform: translateX(-100%);
+}
+
+/* On the bottom line, level with the counter. */
+.furnitureContact {
+  bottom: var(--foot);
+  left: calc(var(--m) + 2 * (var(--col) + var(--g)) - var(--edge));
+  transform: translateX(-100%);
+}
+
+/* Body voice: the fixed contents, against the page's left edge (columns 1–2), from the
+ * start line. Text sits at the side; the photos float in the page. */
+.contents {
+  --c: 1;
+  position: fixed;
+  top: var(--start);
+  /* From the left margin to one border before the photo column. */
+  width: calc(2 * (var(--col) + var(--g)) - var(--edge));
+  max-width: 62ch;
+  /* Navigation is a detail, not reading text: caption size (skill: 11–12px), just above
+   * the 11px photo labels and the 10px corner furniture. */
+  font-size: calc(12 * var(--px));
+}
+
+/* Groups in the contents sit one blank line apart; lines inside a group follow each other. */
+.contents > * + * {
+  margin-top: 1.45em;
+}
+
+/* "Return": set like the other corner furniture (same size, weight and colour), with the
+ * rounded arrow at text size. */
+.back {
+  display: flex;
+  align-items: center;
+  gap: calc(6 * var(--px));
+}
+
+.back svg {
+  width: calc(11 * var(--px));
+  height: calc(10 * var(--px));
+}
+
+
+
+.contents p {
+  margin: 0;
+}
+
+/* Quiet contents: the title is the only bold. Group headings and items are grey; hover
+ * turns an item black. The current section is marked in the site's red (#a60000, as in the
+ * portfolio indexes), the one colour on the page not taken from a photograph. */
+.heading {
+  margin: 0;
+  color: #8a8a8a;
+  font-size: inherit;
+  font-weight: 400;
+  line-height: inherit;
+}
+
+.list a {
+  color: #6b6b6b;
+}
+
+.list a:hover {
+  color: #111111;
+}
+
+.list a[aria-current] {
+  color: #a60000;
+}
+
+.title {
+  margin: 0;
+  font-size: inherit;
+  font-weight: 600;
+  line-height: inherit;
+}
+
+.muted {
+  color: #6b6b6b;
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+
+.counter {
+  position: fixed;
+  bottom: var(--foot);
+  left: var(--m);
+  font-size: calc(10 * var(--px));
+  line-height: 1;
+  letter-spacing: 0.08em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* The moving column. */
+/* Columns 3–6, to the right margin: all text sits at the side (columns 1–2), so the photos
+ * are large and run to the right margin (rule 4: a large image runs close to the page
+ * edges). A photo plus its label always fits on one screen. */
+.column {
+  --left: calc(var(--m) + 2 * (var(--col) + var(--g)));
+  --span: calc(100cqw - var(--left) - var(--m));
+  --max-h: calc(var(--page) - var(--top) - var(--foot) - 64 * var(--px));
+  width: var(--span);
+  margin-left: var(--left);
+  /* Scrolling stops when the last photo and its label rest on the bottom line. */
+  padding: var(--top) 0 var(--foot);
+}
+
+.entry {
+  scroll-margin-top: var(--top);
+}
+
+.entry + .entry {
+  margin-top: var(--far);
+}
+
+/* Photos of the same section belong together: a tight gap. */
+.entry + .entryJoined {
+  margin-top: var(--g);
+}
+
+/* Photos: plain rectangles. */
+.figure {
+  position: relative;
+  flex: none;
+  margin: 0;
+}
+
+.figure a,
+.figure img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+
+/* Labels for this site (designer's choice): a landscape photo has its label above it,
+ * left-aligned with its edge; a portrait photo has its label to its right, aligned to its
+ * top edge. Either way the label is read before the photo and never sits in a group's gaps. */
+.entryLandscape {
+  display: flex;
+  flex-direction: column-reverse;
+}
+
+.entryLandscape .figure {
+  width: min(100%, calc(var(--max-h) * var(--r)));
+  aspect-ratio: var(--r);
+}
+
+.entryLandscape .label {
+  padding-bottom: var(--label-gap);
+}
+
+.entryPortrait {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--label-gap);
+}
+
+/* Index only: every photo is its own section, so a landscape label sits underneath. */
+.columnSingles .entryLandscape {
+  flex-direction: column;
+}
+
+.columnSingles .entryLandscape .label {
+  padding-top: var(--label-gap);
+  padding-bottom: 0;
+}
+
+/* A portrait photo is as tall as a 3:2 photo filling the column, so none reads smaller. */
+.entryPortrait .figure {
+  width: calc(min(var(--span) / 1.5, var(--max-h)) * var(--r));
+  aspect-ratio: var(--r);
+}
+
+/* A set: photos that belong together, side by side in one row that never stacks. The tight
+ * gap between them, shared top and bottom edges (each photo's width follows its shape), and
+ * the whole row sized like one large photo. */
+.set {
+  display: flex;
+  gap: var(--g);
+  width: min(100%, calc(var(--max-h) * var(--r) + (var(--n) - 1) * var(--g)));
+}
+
+.entry .set .figure {
+  flex: var(--r) 1 0;
+  width: auto;
+  min-width: 0;
+  aspect-ratio: var(--r);
+}
+
+/* Caption voice. */
+.label {
+  display: flex;
+  flex-direction: column;
+  color: #555555;
+  font-size: calc(11 * var(--px));
+  line-height: 1.4;
+}
+
+/* Label titles stand out from the grey lines by shade only, not weight. */
+.label b {
+  color: #111111;
+  font-weight: 400;
+}
+
+/*
+ * Narrow screens (provisional, redesigned for touch). The same book logic, built for a
+ * phone rather than shrunk from the desktop:
+ * - Text line: all text (furniture, contents, labels) on one 20px margin.
+ * - First screen is the contents page: Return and name on top, contents 64px below.
+ * - Photos sit on the text line with an equal 20px border; labels share their photo's
+ *   edge. Landscape photos and sets take the full text width; sets stay in one row.
+ *   In galleries every photo is full width, labels above. On the index, portrait covers
+ *   take two thirds of the width with the label top right; the empty third keeps the
+ *   offset and an empty area on screen.
+ * - Gaps: photos in a group 20px apart (the page border), 96px between groups; a label
+ *   sits 6px from its photo.
+ * - Past the first screen, a full-width strip fixed to the bottom (thumb reach) shows the
+ *   photo count (left), "Contents" (centre; opens them as a sheet) and "Top" (right). The
+ *   page ends with Contact.
+ * - Touch targets: 44px for the furniture and controls; contents rows 24px (WCAG 2.2
+ *   minimum) so lists stay tight. Type stays small but legible (11px furniture, 14px
+ *   contents, 13/12px labels).
+ */
+@media (max-width: 759px) {
+  .root.rootA {
+    --m: 20px;
+    /* Photos in a group (and in a set) sit as far apart as the page border; labels keep a
+     * tight gap so they stay attached to their photo. */
+    --g: var(--m);
+    --label-gap: 6px;
+    --far: 96px;
+    --edge: var(--m);
+    --top: var(--edge);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas:
+      "back name"
+      "contents contents"
+      "column column"
+      ". contact";
+    align-content: start;
+    box-sizing: border-box;
+    /* Room at the foot for the bottom strip (44px), so it never covers the page's end. */
+    padding: var(--edge) var(--edge) calc(var(--edge) + 44px + env(safe-area-inset-bottom));
+    font-size: 14px;
+  }
+
+  /* Furniture: small capitals on the text line, each with a 44px tap area. */
+  .rootA .furniture {
+    display: contents;
+  }
+
+  .rootA .furniture a {
+    position: static;
+    transform: none;
+    padding-block: 17px;
+    margin-block: -17px;
+    font-size: 11px;
+  }
+
+  .rootA .furnitureBack {
+    grid-area: back;
+    justify-self: start;
+  }
+
+  .rootA .furnitureName {
+    grid-area: name;
+    justify-self: end;
+  }
+
+  /* One far gap above Contact, which closes the page (the tap area's negative margin is
+   * allowed for). */
+  .rootA .furniture .furnitureContact {
+    margin-top: calc(var(--far) - 17px);
+  }
+
+  .rootA .furnitureContact {
+    grid-area: contact;
+    justify-self: end;
+  }
+
+  /* Contents page. */
+  .rootA .contents {
+    grid-area: contents;
+    position: static;
+    width: auto;
+    max-width: none;
+    margin-top: 64px;
+    font-size: 14px;
+  }
+
+  .rootA .heading {
+    font-size: 12px;
+  }
+
+  /* Rows stay tight so a list reads as one block (rule 5); each row is still a 24px tap
+   * target, the WCAG 2.2 minimum. Groups sit one blank line apart, as on wide screens. */
+  .rootA .list a {
+    display: block;
+    padding-block: 2px;
+  }
+
+  /* Not visible while scrolling the photos, so the inline contents mark nothing. */
+  .rootA .contents .list a[aria-current] {
+    color: #6b6b6b;
+  }
+
+  /* Photos sit on the text line too: every left edge on the page is the same line, the
+   * border is equal all round, and each label shares its photo's edge. */
+  .rootA .column {
+    grid-area: column;
+    width: auto;
+    margin: var(--far) 0 0;
+    padding: 0;
+  }
+
+  .rootA .entryLandscape .figure {
+    width: 100%;
+  }
+
+  .rootA .entryPortrait .figure {
+    width: 64%;
+  }
+
+  /* Galleries: every photo full width, whatever its height. A portrait's label then has
+   * no room beside it, so it sits above the photo, like a landscape's. (The index keeps
+   * portraits two thirds wide with the label top right.) */
+  .rootA .column:not(.columnSingles) .entryPortrait {
+    flex-direction: column-reverse;
+    gap: 0;
+  }
+
+  .rootA .column:not(.columnSingles) .entryPortrait .figure {
+    width: 100%;
+  }
+
+  .rootA .column:not(.columnSingles) .entryPortrait .label {
+    padding-bottom: var(--label-gap);
+  }
+
+  .rootA .label {
+    font-size: 12px;
+  }
+
+  .rootA .label b {
+    font-size: 13px;
+  }
+
+  .rootA .counter {
+    display: none;
+  }
+
+  /* Bottom strip, always there: the photo count on the left, "Contents" (opens the sheet)
+   * in the centre, "Top" on the right. Full width in the page colour, on the text line, in
+   * the same small capitals as the furniture; each control a 44px tap target. */
+  .rootA .strip {
+    position: fixed;
+    z-index: 20;
+    inset: auto 0 0;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    box-sizing: content-box;
+    height: 44px;
+    padding: 0 var(--edge) env(safe-area-inset-bottom);
+    background: #f7f7f7;
+    color: #111111;
+    font-size: 11px;
+    line-height: 1;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Hidden on the first screen (the contents are there); slides up once past it. */
+  .rootA .strip {
+    transition: transform 200ms ease, opacity 200ms ease;
+  }
+
+  .rootA .strip[data-visible="false"] {
+    opacity: 0;
+    transform: translateY(100%);
+  }
+
+  .rootA .strip button,
+  .rootA .strip a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    text-transform: inherit;
+    cursor: pointer;
+  }
+
+  .rootA .strip a {
+    justify-self: end;
+  }
+
+  .rootA .strip svg {
+    width: 10px;
+    height: 11px;
+  }
+
+  .rootA .strip button:focus-visible,
+  .rootA .sheetClose:focus-visible {
+    outline: 1px solid #111111;
+    outline-offset: 2px;
+  }
+
+  /* The contents as a full page: same text line, same type, current section in red. */
+  .rootA .sheet[open] {
+    display: block;
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    overflow-y: auto;
+    background: #f7f7f7;
+    color: #111111;
+    font-size: 14px;
+    line-height: 1.45;
+  }
+
+  .rootA .sheet::backdrop {
+    background: transparent;
+  }
+
+  .rootA .sheetBar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px var(--edge) 0;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .rootA .sheetClose {
+    min-height: 44px;
+    margin-right: -8px;
+    padding: 0 8px;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    text-transform: inherit;
+    cursor: pointer;
+  }
+
+  .rootA .sheetBody {
+    padding: 52px var(--edge) calc(40px + env(safe-area-inset-bottom));
+  }
+
+  .rootA .sheetBody > * + * {
+    margin-top: 1.45em;
+  }
+
+  .rootA .sheetBody p {
+    margin: 0;
+  }
+}
+
+@media (max-width: 759px) and (prefers-reduced-motion: reduce) {
+  .strip {
+    transition: none;
+  }
+}
+
+/*
+ * Narrow screens, layout B (second trial, from the skill's revised narrow-screen rules).
+ * The wide-screen structure kept at phone size rather than collapsed to one column:
+ * - Two zones only: a fixed text column (30% of the width inside the margins) and the
+ *   moving photo column, 20px margins and a 20px gutter (no rule between them). Nothing
+ *   fixed sits over photos.
+ * - Anchors: top line 20px (Return; the photo column starts here), start line 64px below
+ *   Return (the contents, current section in red), the photo count one blank line under
+ *   the contents.
+ * - Gaps: photos in a group (and in a set) 10px apart; 96px between groups; a caption
+ *   sits 10px from its photo, the same distance as the rule beside it.
+ * - Every photo takes the photo column's width. Gallery labels sit above, read before the
+ *   photo; on the index each cover's caption sits under it.
+ * - Reduced content, not structure: the name and Contact are left out (Return reaches the
+ *   site); no strip, no sheet: the contents stay on screen.
+ * - Type as on wide screens: furniture 10px, contents 12px, labels 11px. Contents lines
+ *   run on as on wide screens; Return keeps a 44px tap area.
+ * The photo-column rules from "Labels above every photo" on, the contents lines and the
+ * inline count are shared with layout C on phones.
+ */
+@media (max-width: 760px) {
+  .root.rootB {
+    --m: 20px;
+    --g: 10px;
+    --gutter: 20px;
+    /* A caption sits as far from its photo as the rule does (half the gutter), measured to
+     * the text rather than its line box (11px type, 1.4 line height: 2px of leading). */
+    --label-gap: calc(var(--gutter) / 2 - 2px);
+    --far: 96px;
+    /* The page runs under the status bar and home indicator: the top and bottom lines
+     * sit clear of them. */
+    --top: calc(var(--edge) + env(safe-area-inset-top));
+    --foot: calc(var(--edge) + env(safe-area-inset-bottom));
+    --text-w: calc((var(--w) - 2 * var(--m) - var(--gutter)) * 0.3);
+  }
+
+  /* Trial: no rule between the two columns (tried and removed; it ran down the middle of
+   * the gutter as a 1px #d4d4d4 line painted into the page background). */
+  :global(html):has(.rootB) {
+    background: #f7f7f7;
+  }
+
+  :global(body):has(.rootB),
+  .root.rootB {
+    background: transparent;
+  }
+
+  .rootB .furnitureName,
+  .rootB .furnitureContact,
+  .rootB .counter {
+    display: none;
+  }
+
+  /* The tap area grows; the words stay where they are. */
+  .rootB .furniture a {
+    padding-block: 17px;
+    margin-block: -17px;
+  }
+
+  .rootB .contents {
+    width: var(--text-w);
+    max-width: none;
+  }
+
+  :is(.rootB, .rootC) .list a {
+    display: block;
+  }
+
+  /* The photo count, one blank line under the contents. */
+  :is(.rootB, .rootC) .counterInline {
+    display: block;
+    /* One blank line of the contents (12px type, 1.45 line height). */
+    margin: calc(12px * 1.45) 0 0;
+    font-size: 10px;
+    line-height: 1;
+    letter-spacing: 0.08em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .rootB .column {
+    --left: calc(var(--m) + var(--text-w) + var(--gutter));
+  }
+
+  /* Labels above every photo, a label gap away. */
+  :is(.rootB, .rootC) .entryLandscape,
+  :is(.rootB, .rootC) .columnSingles .entryLandscape,
+  :is(.rootB, .rootC) .entryPortrait {
+    flex-direction: column-reverse;
+    align-items: stretch;
+    gap: 0;
+  }
+
+  :is(.rootB, .rootC) .entryLandscape .label,
+  :is(.rootB, .rootC) .columnSingles .entryLandscape .label,
+  :is(.rootB, .rootC) .entryPortrait .label {
+    padding-top: 0;
+    padding-bottom: var(--label-gap);
+  }
+
+  :is(.rootB, .rootC) .entryLandscape .figure,
+  :is(.rootB, .rootC) .entryPortrait .figure {
+    width: 100%;
+  }
+
+  :is(.rootB, .rootC) .set {
+    width: 100%;
+  }
+
+  /* Galleries: the first chapter's label is left out, so the first photo starts on the top
+   * line, level with "Collections"; the contents already mark that chapter in red. */
+  :is(.rootB, .rootC) .column:not(.columnSingles) .entry:first-child .label {
+    display: none;
+  }
+
+  /* Index: every cover is its own section, so its caption sits under it. */
+  :is(.rootB, .rootC) .columnSingles .entryLandscape,
+  :is(.rootB, .rootC) .columnSingles .entryPortrait {
+    flex-direction: column;
+  }
+
+  :is(.rootB, .rootC) .columnSingles .entryLandscape .label,
+  :is(.rootB, .rootC) .columnSingles .entryPortrait .label {
+    padding-top: var(--label-gap);
+    padding-bottom: 0;
+  }
+
+  /* A thin rule 36px under each caption's text (34px from its line box, which carries 2px
+   * of leading), across the photo column, in the same grey as the column rule. */
+  :is(.rootB, .rootC) .columnSingles .label::after {
+    content: "";
+    display: block;
+    height: 1px;
+    margin-top: 34px;
+    background: #d4d4d4;
+  }
+
+  /* The rule divides the covers: the next cover starts just under it, as far from it as
+   * the column rule is from the photos (half the gutter). */
+  :is(.rootB, .rootC) .columnSingles .entry + .entry {
+    margin-top: calc(var(--gutter) / 2);
+  }
+}
+
+/*
+ * Layout C: the design fitted into the rest of the website, whose pages do not change.
+ * The site's header and phone bar are used as they are; the Architecture Style inside
+ * adapts to them:
+ * - Edges: the site's 70px side margin on wide screens (24px on phones), and its top
+ *   distance (as on the live galleries) for the header, the sticking contents and the
+ *   end of the photo column.
+ * - Wide screens: the name (the way home) and the contents are fixed and never move; the
+ *   first photo starts level with the top of the name and the photos scroll in their own
+ *   column. Back sits opposite the name, at the right of the text column. Nothing fixed
+ *   sits over the photos.
+ * - Text column: one third of the width inside the margins, 40px from the photos. The
+ *   photo count sits one blank line under the contents, as in B.
+ * - Type in the site's voice: weight 300 throughout; the side navigation styled as on
+ *   the live galleries (see below); labels 12px (11px on phones).
+ * - The current section in the site's red; hover a shade change.
+ * - "Contact me" is a link under the photo count on wide screens (not a header button);
+ *   phones leave it to the site menu.
+ * - Index captions as in B; gallery labels in the site's voice. Back sits opposite the
+ *   name on wide screens; phones leave it to the browser and the site menu.
+ * - Phones: B's layout under the site's fixed bar (64px), which hides while scrolling
+ *   down and returns on a small scroll up. The bar stays fixed as on the rest of the site, since its menu
+ *   panel depends on it, so photos pass under it.
+ */
+/* The window is the only scroller, so the contents can stick (a body with its own
+ * overflow would become the sticky contents' scroll box and never scroll). */
+:global(body):has(.rootC) {
+  overflow: visible;
+}
+
+.root.rootC {
+  --px: 1px;
+  --side: 70px;
+  --edge: clamp(24px, 6.84svh, 70px);
+  --top: var(--edge);
+  --foot: var(--edge);
+  --g: 10px;
+  --label-gap: var(--g);
+  --text-gap: 40px;
+  --start-gap: 64px;
+  /* The name (two 30px lines) at the top; the start line 64px below it. */
+  --name-h: 60px;
+  --start: calc(var(--top) + var(--name-h) + var(--start-gap));
+  --far: max(160px, calc(var(--page) * 0.25));
+  --photography-edge: 0px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  grid-template-areas: "text photos";
+  column-gap: var(--text-gap);
+  align-items: start;
+  box-sizing: border-box;
+  padding: var(--top) var(--side) 0;
+  font-weight: 300;
+}
+
+.rootC .counter,
+.rootC .furniture {
+  display: none;
+}
+
+/* The site's header, unchanged, fixed at the top left: the name always leads home. It
+ * sits over the text column only, so no photo passes under it. */
+.rootC .siteHeader {
+  position: fixed;
+  z-index: 10;
+  top: var(--top);
+  left: var(--side);
+}
+
+.rootC .siteHeader :global(.photography-index__identity) {
+  color: #000000;
+}
+
+/* The site's Back link, opposite the name: right-aligned to the text column's edge,
+ * centred on the name's first line (30px). */
+.rootC .siteHeader :global(.site-desktop-back) {
+  position: fixed;
+  top: calc(var(--top) + 7px);
+  left: calc(var(--side) + (100cqw - var(--text-gap)) / 3);
+  color: #666666;
+  transform: translateX(-100%);
+  transform-origin: right center;
+}
+
+.rootC .siteHeader :global(.site-desktop-back):hover {
+  color: #666666;
+  transform: translateX(-100%) scale(1.04);
+}
+
+.rootC .siteHeader a:hover {
+  color: inherit;
+}
+
+/* No "Contact me" button in the header: it is a link at the end of the side column. */
+.rootC .siteHeader :global(.photography-index__nav) {
+  display: none;
+}
+
+/* "Contact me" in the side column, in the voice of the contents list, well below the
+ * count; wide screens only (on phones the site menu has Contact). */
+.rootC .contents .contactLink {
+  display: inline-block;
+  margin-top: 64px;
+  color: #000000;
+  transition: transform 160ms ease;
+  transform-origin: left center;
+}
+
+.rootC .contents .contactLink:hover {
+  color: #000000;
+  transform: scale(1.04);
+}
+
+/* The contents: fixed on the start line, 64px below the name; they never move. Width:
+ * the text column (a third of the page inside its margins, less the gap). */
+.rootC .contents {
+  grid-area: text;
+  position: fixed;
+  top: var(--start);
+  left: var(--side);
+  width: calc((100cqw - var(--text-gap)) / 3);
+  max-width: 62ch;
+  margin-top: 0;
+  font-size: 14px;
+}
+
+/* The side navigation in the site's own voice, as on the live Japan gallery: the title at
+ * 38px weight 200, 30px to the list, items 14px weight 300 in black, 8px apart, the
+ * current one in red, hover a slight grow. No subtitle (the count says it). */
+.rootC .contents > * + * {
+  margin-top: 30px;
+}
+
+.rootC .title {
+  margin: 0;
+  font-size: 38px;
+  font-weight: 200;
+  line-height: 1;
+  letter-spacing: -0.045em;
+}
+
+.rootC .muted {
+  display: none;
+}
+
+/* "Places" and "Projects" head their groups: grey, sitting right on top of their list;
+ * the groups are 30px apart. */
+.rootC .heading {
+  margin-bottom: 4px;
+  color: #8a8a8a;
+  font-size: 14px;
+  font-weight: 300;
+  line-height: 1.2;
+}
+
+
+/* Tight lists: lines 1.2 apart, items 4px more (about 21px from one to the next). */
+.rootC .list {
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+  line-height: 1.2;
+}
+
+.rootC .list a,
+.rootC .list a:hover {
+  color: #000000;
+}
+
+.rootC .list a {
+  display: inline-block;
+  transition: transform 160ms ease;
+  transform-origin: left center;
+}
+
+.rootC .list a:hover {
+  transform: scale(1.04);
+}
+
+.rootC .list a[aria-current] {
+  color: #a60000;
+}
+
+/* The count in the voice of the site's Back link. */
+.rootC .counterInline {
+  display: block;
+  margin: 30px 0 0;
+  color: #666666;
+  font-size: 13px;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The photos: on the same start line as the contents, to the right margin. */
+.rootC .column {
+  /* 100cqw is the page inside its side margins (the content box). */
+  --span: calc((100cqw - var(--text-gap)) * 2 / 3);
+  grid-area: photos;
+  width: auto;
+  /* Starts on the top line, level with the top of the name. */
+  margin: 0;
+  padding: 0 0 var(--foot);
+}
+
+/* Index captions are labelled as in B (name in black, then the cover's place and the
+ * count in grey, 11px). Gallery chapter labels are in the site's voice: black, weight 300,
+ * at the live caption size. */
+.rootC .columnSingles .label {
+  font-weight: 400;
+}
+
+.rootC .column:not(.columnSingles) .label {
+  color: #000000;
+  font-size: clamp(12px, 1.56vh, 16px);
+  line-height: 1.2;
+}
+
+.rootC .column:not(.columnSingles) .label b {
+  color: inherit;
+  font-weight: 300;
+}
+
+@media (max-width: 760px) {
+  .root.rootC {
+    --side: 24px;
+    /* Below the site's fixed bar (64px), one side margin down. */
+    --top: calc(64px + var(--side));
+    --foot: var(--side);
+    --gutter: 20px;
+    --label-gap: calc(var(--gutter) / 2 - 2px);
+    --far: 96px;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 7fr);
+    grid-template-areas: "text photos";
+    column-gap: var(--gutter);
+  }
+
+  .rootC .siteHeader {
+    display: none;
+  }
+
+  /* The site's bar slides up while scrolling down and back on a small scroll up
+   * (photography-architecture-bar.tsx sets the flag); the contents stay where they are. */
+  .rootC :global(.photography-mobile-nav) {
+    transition: transform 220ms ease;
+  }
+
+  :global(html[data-arch-bar="hidden"]) .rootC :global(.photography-mobile-nav) {
+    transform: translateY(-100%);
+  }
+
+  .rootC .contents {
+    position: sticky;
+    top: var(--top);
+    left: auto;
+    width: auto;
+    margin-top: 0;
+    font-size: 12px;
+  }
+
+  /* The same voice, sized to the narrow column. */
+  .rootC .contents > * + * {
+    margin-top: 24px;
+  }
+
+  /* As large as "Photography" can be in the narrow column. */
+  .rootC .title {
+    font-size: 19px;
+  }
+
+  .rootC .heading {
+    margin-bottom: 3px;
+    font-size: 13px;
+  }
+
+  /* Same rhythm at 13px: lines 1.2 apart, items about 19px apart. */
+  .rootC .list {
+    gap: 3px;
+    font-size: 13px;
+  }
+
+  .rootC .list a {
+    display: inline-block;
+  }
+
+  .rootC .counterInline {
+    margin-top: 24px;
+    font-size: 12px;
+  }
+
+  .rootC .contents .contactLink {
+    display: none;
+  }
+
+  .rootC .column {
+    margin-top: 0;
+  }
+
+  /* Index: no rule under the captions (B keeps them); covers sit a far gap apart. */
+  .rootC .columnSingles .label::after {
+    display: none;
+  }
+
+  .rootC .columnSingles .entry + .entry {
+    margin-top: var(--far);
+  }
+
+  .rootC .column:not(.columnSingles) .label {
+    font-size: 14px;
+  }
+}
+
+@media (max-width: 760px) and (prefers-reduced-motion: reduce) {
+  .rootC :global(.photography-mobile-nav) {
+    transition: none;
+  }
+}
