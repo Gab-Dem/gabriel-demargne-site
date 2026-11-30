@@ -61,3 +61,40 @@ export function ArchBarReveal() {
 
   return null;
 }
+
+// Layout C on wide screens: the photo column ends before the name in the top strip by the
+// strip's own side padding, so the row reads photos, gap, name, the same gap, page edge.
+// The name's width depends on the visitor's fonts, so it is measured: the distance from
+// its left edge to the window's right edge, plus that padding, becomes the page's right
+// margin (--photo-edge on <main>). Where the strip is hidden (phones) the margin falls
+// back to the usual one.
+export function ArchStripEdge() {
+  useEffect(() => {
+    const main = document.getElementById("top");
+    const name = document.querySelector<HTMLElement>(".ux-portfolio-workspace__header .design-portfolio-plan__header-name");
+    if (!main || !name) return;
+
+    const update = () => {
+      const left = name.getBoundingClientRect().left;
+      if (getComputedStyle(name).display === "none" || left <= 0) {
+        main.style.removeProperty("--photo-edge");
+        return;
+      }
+      const gap = parseFloat(getComputedStyle(name.parentElement ?? name).paddingRight) || 0;
+      main.style.setProperty("--photo-edge", `${Math.round(document.documentElement.clientWidth - left + gap)}px`);
+    };
+
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(document.documentElement);
+    observer.observe(name);
+    document.fonts?.ready.then(update);
+
+    return () => {
+      observer.disconnect();
+      main.style.removeProperty("--photo-edge");
+    };
+  }, []);
+
+  return null;
+}

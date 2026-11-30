@@ -804,7 +804,10 @@
   column-gap: var(--text-gap);
   align-items: start;
   box-sizing: border-box;
-  padding: var(--top) var(--side) 0;
+  /* Right margin: the name in the top strip plus the strip's side padding on each side
+   * (measured, see photography-architecture-bar.tsx), so the photos stop that same gap
+   * before the name. */
+  padding: var(--top) var(--photo-edge, var(--side)) 0 var(--side);
   font-weight: 300;
 }
 
@@ -859,7 +862,9 @@
   top: var(--start);
   left: var(--side);
   width: calc((100cqw - var(--text-gap)) / 3);
-  max-width: 62ch;
+  /* No cap: the nav is right-aligned, so it must always reach its column's edge, 40px
+   * from the photos. */
+  max-width: none;
   margin-top: 0;
   font-size: 14px;
 }

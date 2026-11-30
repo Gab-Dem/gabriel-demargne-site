@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { ArchBarReveal } from "@/components/photography-architecture-bar";
+import { ArchBarReveal, ArchStripEdge } from "@/components/photography-architecture-bar";
 import { PhotographyMobileNav } from "@/components/photography-mobile-nav";
 import styles from "./photography-architecture.module.css";
 
@@ -74,6 +74,7 @@ export function ArchSiteHeader({ backHref, backLabel }: { backHref: string; back
     <>
       <PhotographyMobileNav />
       <ArchBarReveal />
+      <ArchStripEdge />
       <header className={`ux-portfolio-workspace__header ${styles.topBar}`}>
         <Link href={backHref} className="ux-portfolio-workspace__back-link" aria-label={`Go to ${backLabel.toLowerCase()}`}>
           <svg width="13" height="12" viewBox="0 0 13 12" fill="none" aria-hidden="true">
