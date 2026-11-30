@@ -52,7 +52,7 @@ export function ArchIndexPage({ base, variant }: { base: string; variant: ArchVa
   return (
     <ArchRoot variant={variant}>
       {/* Return goes to the website's home page; galleries return to this index. */}
-      {variant === "c" ? <ArchSiteHeader backHref="/" /> : <ArchFurniture back="/" />}
+      {variant === "c" ? <ArchSiteHeader backHref="/" backLabel="Home" /> : <ArchFurniture back="/" />}
       <ArchScroller
         entries={entries}
         groups={groups}
@@ -136,7 +136,7 @@ export function ArchGalleryPage({
   return (
     <ArchRoot variant={variant}>
       {variant === "c" ? (
-        <ArchSiteHeader backHref={base} />
+        <ArchSiteHeader backHref={base} backLabel="Photography" />
       ) : (
         <ArchFurniture back={base} backLabel="Collections" />
       )}

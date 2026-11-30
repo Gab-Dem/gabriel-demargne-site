@@ -2,7 +2,6 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { ArchBarReveal } from "@/components/photography-architecture-bar";
 import { PhotographyMobileNav } from "@/components/photography-mobile-nav";
-import { SiteDesktopIdentity } from "@/components/site-desktop-identity";
 import styles from "./photography-architecture.module.css";
 
 // Shared frame for the experimental "Architecture Style" photography pages.
@@ -67,22 +66,28 @@ export function ArchContactLink() {
 
 export const archText = { title: styles.title, muted: styles.muted };
 
-// Layout C: the website's own header, as on the live photography pages (components and
-// classes unchanged; its Back link is hidden by layout C's styles). Wide screens: the name
-// on the left, "Contact me" on the right; it scrolls away with the page. Phones: the
-// site's fixed bar with the menu.
-export function ArchSiteHeader({ backHref }: { backHref: string }) {
+// Layout C. Wide screens: the portfolio section's top strip (its classes unchanged):
+// "← Home" (or "← Photography" in galleries) on the left, the name on the right, a line
+// below, fixed at the top. Phones: the site's bar with the menu, hiding while scrolling.
+export function ArchSiteHeader({ backHref, backLabel }: { backHref: string; backLabel: string }) {
   return (
     <>
       <PhotographyMobileNav />
       <ArchBarReveal />
-      <header className={`photography-index__header ${styles.siteHeader}`}>
-        <SiteDesktopIdentity identityClassName="photography-index__identity" backHref={backHref} />
-        <nav className="photography-index__nav" aria-label="Primary navigation">
-          <Link className="site-top-contact" href="/contact">
-            Contact me
-          </Link>
-        </nav>
+      <header className={`ux-portfolio-workspace__header ${styles.topBar}`}>
+        <Link href={backHref} className="ux-portfolio-workspace__back-link" aria-label={`Go to ${backLabel.toLowerCase()}`}>
+          <svg width="13" height="12" viewBox="0 0 13 12" fill="none" aria-hidden="true">
+            <path
+              d="M12 6H1m0 0 4.5-4.5M1 6l4.5 4.5"
+              stroke="currentColor"
+              strokeWidth="1.25"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+          <span>{backLabel}</span>
+        </Link>
+        <span className="design-portfolio-plan__header-name">Gabriel Demargne</span>
       </header>
     </>
   );
