@@ -764,8 +764,8 @@
  *   end of the photo column.
  * - Wide screens: the name (the way home) and the contents are fixed and never move; the
  *   first photo starts level with the top of the name and the photos scroll in their own
- *   column. Back sits opposite the name, at the right of the text column. Nothing fixed
- *   sits over the photos.
+ *   column. Back sits under the name, as on the rest of the site. Nothing fixed sits over
+ *   the photos.
  * - Text column: one third of the width inside the margins, 40px from the photos. The
  *   photo count sits one blank line under the contents, as in B.
  * - Type in the site's voice: weight 300 throughout; the side navigation styled as on
@@ -773,8 +773,8 @@
  * - The current section in the site's red; hover a shade change.
  * - "Contact me" is a link under the photo count on wide screens (not a header button);
  *   phones leave it to the site menu.
- * - Index captions as in B; gallery labels in the site's voice. Back sits opposite the
- *   name on wide screens; phones leave it to the browser and the site menu.
+ * - Index captions as in B; gallery labels in the site's voice. Back sits under the name
+ *   on wide screens; phones leave it to the browser and the site menu.
  * - Phones: B's layout under the site's fixed bar (64px), which hides while scrolling
  *   down and returns on a small scroll up. The bar stays fixed as on the rest of the site, since its menu
  *   panel depends on it, so photos pass under it.
@@ -795,8 +795,9 @@
   --label-gap: var(--g);
   --text-gap: 40px;
   --start-gap: 64px;
-  /* The name (two 30px lines) at the top; the start line 64px below it. */
-  --name-h: 60px;
+  /* The name (two 30px lines) with Back 22px below it (16px tall) at the top; the start
+   * line 64px below Back. */
+  --name-h: 98px;
   --start: calc(var(--top) + var(--name-h) + var(--start-gap));
   --far: max(160px, calc(var(--page) * 0.25));
   --photography-edge: 0px;
@@ -828,20 +829,11 @@
   color: #000000;
 }
 
-/* The site's Back link, opposite the name: right-aligned to the text column's edge,
- * centred on the name's first line (30px). */
-.rootC .siteHeader :global(.site-desktop-back) {
-  position: fixed;
-  top: calc(var(--top) + 7px);
-  left: calc(var(--side) + (100cqw - var(--text-gap)) / 3);
-  color: #666666;
-  transform: translateX(-100%);
-  transform-origin: right center;
-}
-
+/* The site's Back link where the rest of the site has it: 22px under the name, fixed with
+ * it. */
+.rootC .siteHeader :global(.site-desktop-back),
 .rootC .siteHeader :global(.site-desktop-back):hover {
   color: #666666;
-  transform: translateX(-100%) scale(1.04);
 }
 
 .rootC .siteHeader a:hover {
