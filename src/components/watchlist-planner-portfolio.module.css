@@ -100,8 +100,19 @@
   justify-items: center;
 }
 
+/* The phone is drawn at 72%. It is scaled with a transform and not with zoom, because Safari
+   will not draw zoomed text under 9px and the small labels then outgrow their places. The
+   margins take back the room the full-size phone would hold. */
+.phone {
+  --fit-zoom: .72;
+}
+
 .phone > * {
-  zoom: .72;
+  width: 375px;
+  height: 812px;
+  margin: 0 calc(375px * (var(--fit-zoom) - 1) / 2) calc(812px * (var(--fit-zoom) - 1));
+  transform: scale(var(--fit-zoom));
+  transform-origin: top center;
 }
 
 .live {
@@ -201,8 +212,8 @@
 
 .marks span {
   position: absolute;
-  border: 2px solid #0d99ff;
-  border-radius: 8px;
+  border: calc(2px / var(--fit-zoom, 1)) solid #0d99ff;
+  border-radius: calc(8px / var(--fit-zoom, 1));
 }
 
 .marks b,
@@ -217,10 +228,24 @@
   font: 700 12px/1 Inter, "Helvetica Neue", Helvetica, Arial, sans-serif;
 }
 
+/* The circle and its number stay one size however far the picture under them is scaled. */
 .marks b {
   position: absolute;
   top: -12px;
   left: -12px;
+  /* Above every outline, so a neighbour's outline never runs through a number. */
+  z-index: 1;
+  zoom: calc(1 / var(--fit-zoom, 1));
+}
+
+/* A circle that has its own place on the outline on phones. Here it is on the corner too. */
+.marks i {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  width: 0;
+  height: 0;
 }
 
 .notes {
@@ -330,20 +355,6 @@
   font-size: var(--design-portfolio-type-title);
   font-weight: 400;
   line-height: 1.35;
-}
-
-/* The phone is drawn at 72%, so its callout circles are drawn larger to match the notes. */
-.phone .marks b {
-  top: -17px;
-  left: -17px;
-  width: 33px;
-  height: 33px;
-  font-size: 17px;
-}
-
-.phone .marks span {
-  border-width: 3px;
-  border-radius: 11px;
 }
 
 /* Inside a dark panel the title and its description come first, then a rule, then the image. */
@@ -1112,8 +1123,12 @@
   padding: 12px 0 0 12px;
 }
 
+.branch {
+  --fit-zoom: calc(300 / 358);
+}
+
 .branch .called {
-  zoom: calc(300 / 358);
+  zoom: var(--fit-zoom);
 }
 
 @media (max-width: 900px) {
@@ -1296,6 +1311,13 @@
   opacity: .35;
 }
 
+/* A capture of a planner, drawn at the width it was captured for. */
+.shot {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
 /* The sketch's own layer in the wipe: its paper fills the frame. */
 .beforePad {
   box-sizing: border-box;
@@ -1390,23 +1412,9 @@
     order: 5;
   }
 
-  /* The phone is drawn smaller here, at 60%, so more of it is on screen at once. Its callout
-     circles are drawn larger to stay the size of the notes' own. */
-  .phone > * {
-    zoom: .6;
-  }
-
-  .phone .marks b {
-    top: -20px;
-    left: -20px;
-    width: 40px;
-    height: 40px;
-    font-size: 20px;
-  }
-
-  .phone .marks span {
-    border-width: 3.5px;
-    border-radius: 13px;
+  /* The phone is drawn smaller here, at 60%, so more of it is on screen at once. */
+  .phone {
+    --fit-zoom: .6;
   }
 
   .trio > .about > .stack {
@@ -1495,23 +1503,15 @@
     padding-left: 0;
   }
 
-  /* Drawn smaller here, as the phone screens are. The callout circles are drawn larger to
-     stay the size they were. */
-  .branch .called {
-    zoom: calc(250 / 358);
+  /* A circle given its own place on the outline: centred on that point, then nudged. */
+  .marks i {
+    top: var(--ay);
+    left: var(--ax);
   }
 
-  .branch .marks b {
-    top: -14px;
-    left: -14px;
-    width: 29px;
-    height: 29px;
-    font-size: 14px;
-  }
-
-  .branch .marks span {
-    border-width: 2.4px;
-    border-radius: 10px;
+  /* Drawn smaller here, as the phone screens are. */
+  .branch {
+    --fit-zoom: calc(250 / 358);
   }
 
   /* The wipe's pills are a full touch target tall, and the frame is taller, so both pictures
@@ -1542,5 +1542,24 @@
 
   .pivot .notes {
     order: 2;
+  }
+}
+
+/* On a desktop planner drawn small, on a tablet or a phone, the circles are a little smaller and
+   further out from the corner, so they do not hide the part they point at. */
+@media (max-width: 1100px) {
+  .fit .marks b {
+    top: -16px;
+    left: -16px;
+    width: 20px;
+    height: 20px;
+    font-size: 11px;
+  }
+}
+
+@media (max-width: 720px) {
+  .fit .marks i > b {
+    top: calc(10px * (var(--dy, 0) - 1));
+    left: calc(10px * (var(--dx, 0) - 1));
   }
 }
