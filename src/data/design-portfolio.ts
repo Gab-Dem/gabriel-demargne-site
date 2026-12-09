@@ -10,9 +10,13 @@ export type DesignPortfolioChapter = {
   navTag: string;
   title: string;
   summary: string;
+  /** Sub-chapters inside this chapter, listed under it in the navigation. `id` is the element's id on the page. */
+  sections?: readonly { id: string; label: string; tag: string }[];
+  /** Kept in the code but not shown on the page or in its navigation. */
+  hidden?: boolean;
 };
 
-export const designPortfolioChapters: readonly DesignPortfolioChapter[] = [
+const allDesignPortfolioChapters: readonly DesignPortfolioChapter[] = [
   {
     slug: "portfolio-direction",
     project: "Portfolio",
@@ -71,46 +75,72 @@ export const designPortfolioChapters: readonly DesignPortfolioChapter[] = [
     slug: "watchlist-introduction",
     project: "Watchlist",
     navLabel: "Introduction",
-    navTag: "Product Design",
-    title: "Supporting content tracking & building excitement for releases",
+    navTag: "Review & Planning",
+    title: "Planning what to watch, not logging what you watched",
     summary:
-      "Watchlist brings saved shows, viewing progress and upcoming releases into one tracker. Product framing, comparative investigation and early interaction modelling shaped how those parts work together.",
+      "A self-initiated interaction and interface design exploration. Seven services were reviewed, a whole app was planned, and one new idea became the focus: a planner for the seasons you follow.",
   },
   {
     slug: "watchlist-benchmark",
     project: "Watchlist",
     navLabel: "Product landscape",
     navTag: "Benchmarking",
-    title: "Understanding the existing landscape",
+    title: "Finding where existing products fall short",
     summary:
-      "A comparison of existing products informed research outcomes, working requirements and How Might We prompts, grounding later product decisions.",
+      "Seven tracking and listings services were compared on desktop and mobile. They list episodes by day and are built around recording what has been watched. None shows how the seasons you follow run and overlap.",
+    hidden: true,
   },
   {
     slug: "watchlist-structure",
     project: "Watchlist",
     navLabel: "Product structure",
     navTag: "Information Architecture",
-    title: "Turning the investigation into a product structure",
+    title: "Turning the gaps into a product structure",
     summary:
-      "Structure ideation organised the identified requirements and design opportunities before they were developed into an information architecture for the wider product.",
+      "Structure ideation grouped the requirements and opportunities into a small number of places, which became an information architecture built around saving shows and release timing.",
+    hidden: true,
   },
   {
-    slug: "watchlist-connected-product",
+    slug: "watchlist-saving",
     project: "Watchlist",
-    navLabel: "Interaction model",
+    navLabel: "Saving a show",
     navTag: "Interaction Design",
-    title: "Developing interactions through sketches and prototypes",
+    title: "Deciding how saving works",
     summary:
-      "Early interactions were sketched, annotated and refined, with focused working prototypes used to explore behaviours that needed deeper iteration.",
+      "Saving was sketched three ways before choosing a save that succeeds first and asks for organisation second.",
+    hidden: true,
+  },
+  {
+    slug: "watchlist-planner",
+    project: "Watchlist",
+    navLabel: "Season planner",
+    navTag: "Interaction & UI Design",
+    title: "How might we show what is coming out over the next few weeks?",
+    summary:
+      "Nothing reviewed shows how the seasons you follow run and overlap, so there was no pattern to borrow.",
+    sections: [
+      { id: "watchlist-planner-desktop-stage", label: "Desktop design", tag: "Interaction Design" },
+      { id: "watchlist-planner-phone-stage", label: "Mobile design", tag: "UI Design" },
+    ],
+  },
+  {
+    slug: "watchlist-app",
+    project: "Watchlist",
+    navLabel: "Full app",
+    navTag: "Interface Design",
+    title: "The app around the planner",
+    summary:
+      "The planner belongs to a whole app, designed and built for desktop and phone. It is one of three views of the release calendar, beside Upcoming and Week.",
   },
   {
     slug: "watchlist-review",
     project: "Watchlist",
-    navLabel: "Developed application",
-    navTag: "Implementation",
-    title: "Developing the product as a working application",
+    navLabel: "Working product",
+    navTag: "Interface Design",
+    title: "Bringing it together in a working product",
     summary:
-      "The selected direction was developed into a responsive application, allowing the connected model to be experienced across its principal desktop and mobile views.",
+      "The structure, saving and release views come together in one responsive application. Release certainty is shown by shape and label as well as tone, and empty or failed screens each offer a next step.",
+    hidden: true,
   },
   {
     slug: "finder-problem",
@@ -131,6 +161,8 @@ export const designPortfolioChapters: readonly DesignPortfolioChapter[] = [
       "Principles for using AI in design thinking.",
   },
 ] as const;
+
+export const designPortfolioChapters: readonly DesignPortfolioChapter[] = allDesignPortfolioChapters.filter((chapter) => !chapter.hidden);
 
 export const designPortfolioProjectOrder = [
   "Portfolio",

@@ -1,0 +1,1546 @@
+.panel {
+  padding: clamp(20px, 3.4vw, 48px);
+  background: #0c0c0d;
+  color: #ededee;
+}
+
+.fit {
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  contain: inline-size;
+}
+
+.fit > div {
+  margin: 0 auto;
+}
+
+.panelHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 20px;
+  color: #9a9aa1;
+  font-size: var(--design-portfolio-type-label);
+}
+
+.panelHead em {
+  font-style: normal;
+  color: #6e6e76;
+}
+
+/* The year view adds height on the third step; holding the height stops the page jumping. */
+/* Tall enough for the step that adds the year view. The planner stays at the top, so the
+   table does not move when the strip appears in the room kept under it. */
+.stage {
+  height: 436px;
+}
+
+/* Alternatives that take turns in one place. All of them are laid out, so the place is as
+   tall as the tallest and nothing below it moves when the step changes. */
+.stack {
+  display: grid;
+}
+
+.stack > * {
+  grid-area: 1 / 1;
+}
+
+.stack > [data-off] {
+  visibility: hidden;
+}
+
+/* A large panel runs to both edges of the section. Its content keeps the page's side
+   padding, so it lines up with the captions. */
+.wide {
+  margin-inline: calc(-1 * var(--ux-portfolio-main-padding));
+  padding-inline: var(--ux-portfolio-main-padding);
+}
+
+/* Callout circles sit on the corner of their outline and overhang into the panel's padding. */
+.fit[data-fill] {
+  overflow: visible;
+}
+
+
+.nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #6b6b6b;
+  font-size: var(--design-portfolio-type-label);
+  font-variant-numeric: tabular-nums;
+}
+
+.nav span {
+  margin-left: 8px;
+}
+
+.nav button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid #111111;
+  border-radius: 999px;
+  background: #111111;
+  color: #ffffff;
+  cursor: pointer;
+}
+
+.nav button:disabled {
+  border-color: #d8d8d8;
+  background: none;
+  color: #b5b5b5;
+  cursor: default;
+}
+
+.phone {
+  display: grid;
+  justify-items: center;
+}
+
+.phone > * {
+  zoom: .72;
+}
+
+.live {
+  cursor: pointer;
+}
+
+@media (max-width: 720px) {
+  .split {
+    grid-template-columns: 1fr;
+  }
+
+  .phone {
+    justify-items: center;
+  }
+}
+
+.explored {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 28px 20px;
+}
+
+.explored > * {
+  min-width: 0;
+}
+
+.thumb {
+  min-width: 0;
+  padding: 14px;
+}
+
+@media (max-width: 720px) {
+  .explored {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* The before and after runs to the edges of the section: no white margin, no inner padding. */
+.bleed {
+  margin: calc(-1 * var(--design-portfolio-evidence-space)) calc(-1 * var(--ux-portfolio-main-padding)) 0;
+  padding: 0;
+}
+
+.compare {
+  position: relative;
+}
+
+
+/* Content inside an edge to edge panel keeps the page's own side padding, so it lines up
+   with the captions. The planner is drawn zoomed, so the padding is divided back out. */
+.afterPad {
+  padding: 44px calc(var(--ux-portfolio-main-padding) / var(--fit-zoom, 1));
+}
+
+.bleed {
+  position: relative;
+}
+
+/* Measures the width left between the page's side paddings. */
+.ruler {
+  display: block;
+  height: 0;
+  margin: 0 var(--ux-portfolio-main-padding);
+}
+
+.bleed > span {
+  position: absolute;
+  bottom: 20px;
+  z-index: 2;
+  /* Plain text, so the word itself sits on the page edge. Difference keeps it legible on
+     the pale sketch and on the dark planner as the handle moves under it. */
+  color: #fff;
+  font-size: var(--design-portfolio-type-label);
+  mix-blend-mode: difference;
+  pointer-events: none;
+}
+
+.bleed > span[data-side="before"] {
+  left: var(--ux-portfolio-main-padding);
+}
+
+.bleed > span[data-side="after"] {
+  right: var(--ux-portfolio-main-padding);
+}
+
+/* Blue callouts, as on the study board: an outline, a numbered circle, a note underneath. */
+.called {
+  position: relative;
+}
+
+.marks {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+}
+
+.marks span {
+  position: absolute;
+  border: 2px solid #0d99ff;
+  border-radius: 8px;
+}
+
+.marks b,
+.notes b {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #0d99ff;
+  color: #fff;
+  font: 700 12px/1 Inter, "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+
+.marks b {
+  position: absolute;
+  top: -12px;
+  left: -12px;
+}
+
+.notes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px 32px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.notes li {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+}
+
+.notes p {
+  margin: 0;
+  color: #ededee;
+  font-size: var(--design-portfolio-type-small);
+  line-height: 1.45;
+}
+
+@media (max-width: 720px) {
+  .notes {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+
+/* The edge of a full-width panel is already a division, so a caption that is followed by
+   one has no rule under it; only the space stays. */
+:global(.design-portfolio-visual) > :global(.design-portfolio-visual__caption):not(:last-child):has(+ .wide) {
+  border-bottom: 0;
+}
+
+/* A phone is tall, so its panel takes a section title's space above and below it. */
+/* An edge to edge panel is titled inside itself: the title and any step controls sit in the
+   dark space above the content, on the page's padding lines. */
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 32px;
+  grid-column: 1 / -1;
+  min-height: 44px;
+  margin-bottom: clamp(28px, 4vw, 56px);
+}
+
+.head h3 {
+  margin: 0;
+  color: #ededee;
+  font-size: var(--design-portfolio-type-title);
+  font-weight: 400;
+  line-height: 1.35;
+}
+
+.wide {
+  padding-top: var(--ux-portfolio-main-padding);
+}
+
+/* Step controls on the dark panel. */
+.wide .nav {
+  color: #9a9aa1;
+}
+
+.wide .nav button {
+  border-color: #ededee;
+  background: #ededee;
+  color: #141416;
+}
+
+.wide .nav button:disabled {
+  border-color: rgba(255, 255, 255, .16);
+  background: none;
+  color: #6e6e76;
+}
+
+/* A caption body with no title beside it keeps the description column. */
+.body {
+  grid-column: 2;
+}
+
+@media (max-width: 800px) {
+  .body {
+    grid-column: 1;
+  }
+}
+
+
+
+/* The phone process: a step title and its numbered considerations beside the phone. */
+.consider {
+  display: grid;
+  gap: 24px;
+  /* Top-aligned, so the step title stays in one place as the notes change length. */
+  align-content: start;
+}
+
+.consider h4 {
+  margin: 0;
+  color: #ededee;
+  font-size: var(--design-portfolio-type-title);
+  font-weight: 400;
+  line-height: 1.35;
+}
+
+/* The phone is drawn at 72%, so its callout circles are drawn larger to match the notes. */
+.phone .marks b {
+  top: -17px;
+  left: -17px;
+  width: 33px;
+  height: 33px;
+  font-size: 17px;
+}
+
+.phone .marks span {
+  border-width: 3px;
+  border-radius: 11px;
+}
+
+/* Inside a dark panel the title and its description come first, then a rule, then the image. */
+.head {
+  margin-bottom: 20px;
+}
+
+.rule {
+  height: 0;
+  /* More room under the rule than over it: the text belongs to the rule, the image stands apart. */
+  margin: clamp(24px, 3vw, 40px) 0 clamp(40px, 5vw, 72px);
+  border: 0;
+  /* As quiet on the dark panel as the page's grey rules are on white. */
+  border-top: 1px solid rgba(255, 255, 255, .2);
+}
+
+/* Notes without a number (hints) take the full cell. */
+.notes li:not(:has(b)) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* A phone panel keeps a section title's space under the phone. */
+.tall {
+  padding-bottom: var(--design-portfolio-section-space);
+}
+
+/* The description sits with the title, above the rule. */
+.lead p {
+  max-width: 58ch;
+  margin: 0;
+  color: #c9c9ce;
+  font-size: var(--design-portfolio-type-body);
+  font-weight: 300;
+  line-height: 1.55;
+}
+
+/* Under the rule: the phone on the left half, its notes on the right. */
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(24px, 4vw, 64px);
+  align-items: center;
+}
+
+.split .phone {
+  justify-items: end;
+}
+
+.side {
+  max-width: 400px;
+}
+
+.notes.column {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+}
+
+.notes.under {
+  margin-top: 28px;
+}
+
+@media (max-width: 720px) {
+  .split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .split .phone {
+    justify-items: center;
+  }
+}
+
+/* Dark panels in a row join into one dark band: no white between them. Each keeps a
+   section title's space at its foot, so the next title starts clear of the image above. */
+.wide + .wide {
+  /* One pixel past the figure's gap, so no hairline of white shows at the join. */
+  margin-top: -29px;
+}
+
+/* With no white between them, space alone has to say where one piece ends and the next
+   begins: three section spaces of dark, two under the image and one above the next title. */
+.wide:has(+ .wide) {
+  padding-bottom: calc(var(--design-portfolio-section-space) * 2);
+}
+
+.wide + .wide {
+  padding-top: var(--design-portfolio-section-space);
+}
+
+/* The dark band runs to the end of the section: the last panel covers the figure's own
+   bottom padding, and keeps the same space under its image as the panels before it. */
+.wide:last-child {
+  margin-bottom: calc(-1 * var(--design-portfolio-evidence-space));
+  padding-bottom: calc(var(--design-portfolio-section-space) * 2);
+}
+
+/* The dark band, top to bottom: an opening title for the whole band, then parts. Sizes step
+   down band title > part title > step title, and space steps down with them, so what sits
+   close together belongs together. */
+.intro h3 {
+  max-width: 20ch;
+  margin: 0 0 20px;
+  color: #ededee;
+  font-size: clamp(28px, 2.6vw, 38px);
+  font-weight: 300;
+  letter-spacing: -.01em;
+  line-height: 1.15;
+}
+
+.intro p {
+  max-width: 58ch;
+  margin: 0;
+  color: #c9c9ce;
+  font-size: var(--design-portfolio-type-body);
+  font-weight: 300;
+  line-height: 1.55;
+}
+
+/* The opening runs straight into part one: only that part's own top space follows it. */
+.intro.wide:has(+ .wide) {
+  padding-bottom: 0;
+}
+
+.part {
+  display: grid;
+  gap: 10px;
+  margin-bottom: clamp(32px, 4vw, 56px);
+}
+
+.part span {
+  color: #9a9aa1;
+  font-size: var(--design-portfolio-type-label);
+  font-variant-numeric: tabular-nums;
+}
+
+.part h3 {
+  margin: 0;
+  color: #ededee;
+  font-size: clamp(21px, 1.7vw, 24px);
+  font-weight: 400;
+  line-height: 1.25;
+}
+
+/* One step: its title and description on the left, its Back and Next on the same row. */
+.step {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px 32px;
+}
+
+.step > .lead {
+  flex: 1 1 320px;
+}
+
+.lead h4 {
+  margin: 0 0 8px;
+  color: #ededee;
+  font-size: var(--design-portfolio-type-title);
+  font-weight: 400;
+  line-height: 1.35;
+}
+
+/* A phone part: the step's text and its controls, the phone, then the notes. No rule: the
+   phone itself divides the text from the notes. */
+.trio {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 40px clamp(32px, 5vw, 88px);
+  /* The side columns are centred on the phone. */
+  align-items: center;
+}
+
+/* The controls sit under the text they step through, at one fixed place. */
+/* Third column: the controls, then the notes, set down from the phone's top to the level of its screen title. */
+.about {
+  display: grid;
+  gap: 36px;
+  justify-items: start;
+  align-self: start;
+  padding-top: 37px;
+}
+
+.top {
+  align-self: start;
+  padding-top: 47.5px;
+}
+
+@media (max-width: 1200px) {
+  .about,
+  .top {
+    padding-top: 0;
+  }
+}
+
+.trio .part {
+  margin-bottom: clamp(28px, 3vw, 40px);
+}
+
+/* Below this the side columns are too narrow to read, so the three stack. */
+@media (max-width: 1200px) {
+  .trio {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.nav span {
+  white-space: nowrap;
+}
+
+/* Left column: near the top, with the part title level with the screen's own title. */
+.aside {
+  align-self: start;
+  padding-top: 18px;
+}
+
+/* A two-line part title breaks into even lines, not one word left over. */
+.aside .part h3 {
+  text-wrap: balance;
+}
+
+@media (max-width: 1200px) {
+  .aside {
+    padding-top: 0;
+  }
+}
+
+/* A chevron is centred by its box, but its weight is at its open side, so it reads as
+   pushed that way inside a circle. Each is moved a pixel toward its point. */
+.nav button {
+  padding: 0;
+}
+
+.nav button svg {
+  display: block;
+  width: 20px;
+  height: 20px;
+  stroke-width: 1.75;
+}
+
+.nav button[aria-label="Back"] svg {
+  transform: translateX(-1px);
+}
+
+.nav button[aria-label="Next"] svg {
+  transform: translateX(1px);
+}
+
+/* Two views of one screen: a two-part switch where a stepped part has its arrows. */
+.views {
+  display: inline-flex;
+  box-sizing: border-box;
+  height: 44px;
+  padding: 3px;
+  border: 1px solid rgba(255, 255, 255, .16);
+  border-radius: 999px;
+}
+
+.views button {
+  padding: 0 18px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: #9a9aa1;
+  font: inherit;
+  font-size: var(--design-portfolio-type-small);
+  cursor: pointer;
+}
+
+.views button[aria-pressed="true"] {
+  background: #ededee;
+  color: #141416;
+}
+
+/* A short list sharing a cell with a longer one keeps its own spacing. */
+.stack > .notes {
+  align-content: start;
+}
+
+/* Part 1: the side columns of a phone part with nothing between them, above the planner.
+   The middle column is the phone's width, so the two sides line up with the parts below. */
+.over {
+  grid-template-columns: minmax(0, 1fr) 270px minmax(0, 1fr);
+  margin-bottom: clamp(40px, 5vw, 72px);
+}
+
+.over > .about {
+  grid-column: 3;
+  /* Arrows level with the part title, as in the phone parts. */
+  padding-top: 41.2px;
+}
+
+.over .part h3 {
+  text-wrap: balance;
+}
+
+@media (max-width: 1200px) {
+  .over {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .over > .about {
+    grid-column: 1;
+    padding-top: 0;
+  }
+}
+
+/* Part 1: text, then the planner, then the controls with the notes under them. */
+.before {
+  margin-bottom: clamp(40px, 5vw, 72px);
+}
+
+.below {
+  display: grid;
+  gap: 28px;
+  justify-items: start;
+  margin-top: 28px;
+}
+
+.below > .stack {
+  justify-self: stretch;
+}
+
+/* A step told as a pair: what was wrong, then what changed, side by side. */
+.story {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px clamp(24px, 4vw, 64px);
+  max-width: 960px;
+  margin: 8px 0 0;
+}
+
+.story dt {
+  margin-bottom: 6px;
+  color: #9a9aa1;
+  font-size: var(--design-portfolio-type-label);
+}
+
+.story dd {
+  margin: 0;
+  color: #c9c9ce;
+  font-size: var(--design-portfolio-type-body);
+  font-weight: 300;
+  line-height: 1.55;
+}
+
+@media (max-width: 720px) {
+  .story {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* What became of a called-out part, said first. */
+.notes strong {
+  margin-right: 8px;
+  color: #ededee;
+  font-weight: 500;
+}
+
+/* The options drawn for one question, each with its verdict. */
+.options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 28px 24px;
+}
+
+.options > * {
+  min-width: 0;
+}
+
+.options .thumb {
+  border: 1px solid rgba(255, 255, 255, .12);
+  border-radius: 10px;
+}
+
+.options h5 {
+  margin: 14px 0 4px;
+  color: #ededee;
+  font-size: var(--design-portfolio-type-small);
+  font-weight: 400;
+}
+
+.options p {
+  margin: 0;
+  color: #c9c9ce;
+  font-size: var(--design-portfolio-type-small);
+  font-weight: 300;
+  line-height: 1.45;
+}
+
+.options strong {
+  margin-right: 8px;
+  color: #ededee;
+  font-weight: 500;
+}
+
+.result {
+  margin: clamp(40px, 5vw, 72px) 0 24px;
+  color: #ededee;
+  font-size: var(--design-portfolio-type-title);
+  font-weight: 400;
+}
+
+/* Part 4: the desktop planner under the phone. */
+.ended {
+  margin: clamp(56px, 7vw, 96px) 0 clamp(28px, 3vw, 40px);
+}
+
+@media (max-width: 720px) {
+  .options {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Part 1: sketches and captures, one or two to a step, on their own paper. */
+.early {
+  display: grid;
+  gap: 24px;
+  align-items: start;
+  align-content: start;
+}
+
+.early[data-count="2"] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.early > span {
+  display: block;
+  overflow: hidden;
+  border-radius: 10px;
+}
+
+.early[data-count="1"] > span {
+  max-width: 78%;
+}
+
+.early img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* A capture sits centred in a card the size and colour of a sketch's paper. */
+.early[data-card] > span {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1740 / 904;
+  padding: 0 8%;
+  background: #ebeaeb;
+}
+
+.early[data-card] img {
+  border-radius: 6px;
+}
+
+@media (max-width: 720px) {
+  .early[data-count="2"] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .early[data-count="1"] > span {
+    max-width: 100%;
+  }
+}
+
+.early[data-card] {
+  justify-items: center;
+}
+
+.early[data-card] > span {
+  width: 100%;
+}
+
+/* A quiet rule sets the step controls apart from the image above them. */
+.below {
+  margin-top: clamp(28px, 3vw, 40px);
+  padding-top: 24px;
+  border-top: 1px solid rgba(255, 255, 255, .2);
+}
+
+/* Controls on the left, the step's description to their right. */
+.beside {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 24px clamp(32px, 6vw, 96px);
+  align-items: start;
+}
+
+.beside > .stack {
+  justify-self: start;
+}
+
+.beside .lead h4 {
+  margin-top: 10px;
+}
+
+@media (max-width: 720px) {
+  .beside {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* The step count, written under the description it belongs to. */
+.count {
+  /* On the heading's line, at the far right. */
+  margin: 13px 0 0;
+  justify-self: end;
+  white-space: nowrap;
+  color: #9a9aa1;
+  font-size: var(--design-portfolio-type-label);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 720px) {
+  .count {
+    justify-self: start;
+    margin-top: 0;
+  }
+}
+
+/* The strip under an image, tidied onto the grid every caption on the page uses: two equal
+   columns, so the description starts on the same line down the page as the others. */
+.below.beside {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 24px 48px;
+  padding-top: 32px;
+}
+
+.told {
+  position: relative;
+  justify-self: stretch;
+}
+
+/* The heading sits on the arrows' centre line, with the count at the end of that line. */
+.told .lead h4 {
+  margin: 10px 0 10px;
+  padding-right: 96px;
+}
+
+.told .count {
+  position: absolute;
+  top: 0;
+  right: 0;
+  margin: 0;
+  line-height: 44px;
+}
+
+@media (max-width: 720px) {
+  .below.beside {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Gabriel's arrangement of the strip: the text close to the arrows and level with the top of
+   their circles, the count at the far end on the heading's baseline. */
+.below.beside {
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 24px 32px;
+}
+
+.told .lead h4 {
+  margin: -4px 0 8px;
+}
+
+.told .count {
+  top: -3px;
+  line-height: 22.95px;
+}
+
+/* Every step's visual is one height. A single image sits on a card of its own paper that runs
+   the full width, the same as the rule under it; a pair shares that width. */
+.early,
+.early[data-count="2"] {
+  aspect-ratio: 960 / 430;
+  grid-template-rows: minmax(0, 1fr);
+  gap: 20px;
+  align-items: stretch;
+  align-content: stretch;
+  justify-items: stretch;
+}
+
+.early > span,
+.early[data-count="1"] > span,
+.early[data-card] > span {
+  display: block;
+  max-width: none;
+  width: auto;
+  aspect-ratio: auto;
+  min-height: 0;
+  padding: 0;
+}
+
+.early img,
+.early[data-card] img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 0;
+}
+
+/* The built capture keeps room around it inside its card. */
+.early[data-card] > span {
+  padding: 4% 12%;
+}
+
+@media (max-width: 720px) {
+  .early,
+  .early[data-count="2"] {
+    aspect-ratio: auto;
+    grid-template-rows: none;
+  }
+
+  .early > span,
+  .early[data-count="1"] > span,
+  .early[data-card] > span {
+    aspect-ratio: 960 / 560;
+  }
+}
+
+/* The part title sits as far above the visual as the rule sits below it. The title's own
+   line box adds a few pixels under its letters, which the margin gives back. */
+.part.snug {
+  margin-bottom: calc(clamp(28px, 3vw, 40px) - 5px);
+}
+
+/* A sentence under a part title saying what the part covers. */
+.part p {
+  max-width: 58ch;
+  margin: 6px 0 0;
+  color: #c9c9ce;
+  font-size: var(--design-portfolio-type-body);
+  font-weight: 300;
+  line-height: 1.55;
+}
+
+/* Which of the part's questions a step answers. */
+.eyebrow {
+  display: block;
+  margin-bottom: 6px;
+  color: #9a9aa1;
+  font-size: var(--design-portfolio-type-label);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The strip under a part's opening sentence, with the part's content below it. */
+.part + .below {
+  margin-top: 0;
+}
+
+/* An option shown zoomed in on the part it is about. */
+.crop {
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  border-radius: 6px;
+}
+
+.options .thumb {
+  padding: 0;
+  overflow: hidden;
+}
+
+/* Part 5: the desktop comes first, then space, then the phone. */
+.notes.ended {
+  margin: 28px 0 clamp(72px, 9vw, 128px);
+}
+
+/* The band now opens the planner chapter, so it meets the chapter's title band with no white strip. */
+.wide:first-child {
+  margin-top: calc(-1 * var(--design-portfolio-evidence-space));
+}
+
+/* The wipe is followed directly by the dark band, with no caption between them. */
+.bleed + .wide {
+  margin-top: -29px;
+}
+
+/* A dark panel that is a chapter's whole visual. */
+.alone {
+  padding-bottom: var(--design-portfolio-section-space);
+}
+
+/* The lead-in: three artefacts of one height, each a step with its text under it. The
+   columns are in proportion to the images' own shapes, so their heights match. */
+.planned {
+  display: grid;
+  grid-template-columns: 2.245fr .836fr 1.073fr;
+  gap: 32px clamp(20px, 2.4vw, 40px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.planned li {
+  display: grid;
+  align-content: start;
+  min-width: 0;
+}
+
+.planned a {
+  display: block;
+}
+
+.planned img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.planned span,
+.branch > span {
+  margin-top: 18px;
+  color: #9a9aa1;
+  font-size: var(--design-portfolio-type-label);
+  font-variant-numeric: tabular-nums;
+}
+
+.planned h4 {
+  margin: 6px 0 8px;
+  color: #ededee;
+  font-size: var(--design-portfolio-type-title);
+  font-weight: 400;
+  line-height: 1.35;
+}
+
+.planned p {
+  max-width: 44ch;
+  margin: 0;
+  color: #c9c9ce;
+  font-size: var(--design-portfolio-type-small);
+  font-weight: 300;
+  line-height: 1.55;
+}
+
+/* The decision: the reasoning on the left, the part of the plan it removed on the right. */
+.pivot {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 40px clamp(40px, 8vw, 140px);
+  align-items: start;
+  margin-top: clamp(48px, 5vw, 72px);
+  padding-top: clamp(40px, 4vw, 56px);
+  border-top: 1px solid rgba(255, 255, 255, .2);
+}
+
+.pivot h3 {
+  max-width: 20ch;
+  margin: 0 0 20px;
+  color: #ededee;
+  font-size: clamp(28px, 2.6vw, 38px);
+  font-weight: 300;
+  letter-spacing: -.01em;
+  line-height: 1.15;
+}
+
+.pivot .lead p + p {
+  margin-top: 1em;
+}
+
+.pivot .notes {
+  margin-top: 32px;
+  max-width: 58ch;
+}
+
+.branch {
+  display: grid;
+  width: min(300px, 100%);
+  padding: 12px 0 0 12px;
+}
+
+.branch .called {
+  zoom: calc(300 / 358);
+}
+
+@media (max-width: 900px) {
+  .planned,
+  .pivot {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Notes under an image capture: the same visible gap as under the live planner in part 4. */
+.notes.under.after {
+  margin-top: clamp(28px, 2.7vw, 39px);
+}
+
+/* The band's opening is a heading for all six parts, so it is set apart from part 1 by the
+   same space that separates the parts from each other. */
+.intro.wide:has(+ .wide) {
+  padding-bottom: calc(var(--design-portfolio-section-space) * 2);
+}
+
+/* Extra-wide screens centre the reading column and visuals already run to its edges, so the
+   dark panels must not pull out past it. They keep their side padding, as the title bands do. */
+@media screen and (min-width: 1800px) and (min-height: 850px) {
+  .wide,
+  .bleed {
+    margin-right: 0;
+    margin-left: 0;
+  }
+}
+
+/* The pill for each side of the wipe, in that side's own colour. It lies around
+   the plain label, so the word is in exactly the same place with or without it. */
+.bleed {
+  --pill-x: 16px;
+  --pill-y: 8px;
+}
+
+/* The pill's edge is the page padding from the frame's edge, and its word is inset by the
+   pill's own padding. The plain word uses the same two sums, so the two move together. */
+.bleed > span {
+  bottom: calc(var(--ux-portfolio-main-padding) + var(--pill-y));
+  line-height: 18px;
+}
+
+.bleed > span[data-side="before"] {
+  left: calc(var(--ux-portfolio-main-padding) + var(--pill-x));
+}
+
+.bleed > span[data-side="after"] {
+  right: calc(var(--ux-portfolio-main-padding) + var(--pill-x));
+}
+
+.reveal {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+}
+
+.reveal button {
+  position: absolute;
+  bottom: var(--ux-portfolio-main-padding);
+  padding: var(--pill-y) var(--pill-x);
+  border: 0;
+  border-radius: 999px;
+  font: inherit;
+  font-size: var(--design-portfolio-type-label);
+  line-height: 18px;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.reveal button[data-side="before"] {
+  left: var(--ux-portfolio-main-padding);
+  background: #ebeaeb;
+  color: #0c0c0d;
+}
+
+.reveal button[data-side="after"] {
+  right: var(--ux-portfolio-main-padding);
+  background: #0c0c0d;
+  color: #ededee;
+}
+
+.reveal button:focus-visible {
+  outline: 2px solid #0d99ff;
+  outline-offset: -2px;
+}
+
+/* The app: the first screen across the full width with its phone version, then two side by side. */
+.planned.app {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.app li:first-child {
+  grid-column: 1 / -1;
+}
+
+.app h4 {
+  margin-top: 18px;
+}
+
+.screens {
+  display: flex;
+  gap: clamp(12px, 1.6vw, 24px);
+}
+
+/* Widths in proportion to the images' own shapes, so a pair is one height. */
+.app .screens img {
+  flex: 1.6 1 0;
+  width: 100%;
+  min-width: 0;
+  border-radius: 10px;
+  outline: 1px solid rgba(255, 255, 255, .14);
+  outline-offset: -1px;
+}
+
+@media (max-width: 900px) {
+  .planned.app {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Both devices at one scale: widths in proportion to a Mac's 1728 and an iPhone's 402 points. */
+.app .screens {
+  align-items: flex-start;
+  gap: clamp(12px, 2.4vw, 40px);
+}
+
+.app .screens img {
+  flex: 1728 1 0;
+  height: auto;
+}
+
+.app .screens img[width="804"] {
+  flex-grow: 402;
+}
+
+.planned.steps {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.steps img {
+  border-radius: 10px;
+  outline: 1px solid rgba(255, 255, 255, .14);
+  outline-offset: -1px;
+}
+
+@media (max-width: 900px) {
+  .planned.steps {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.calendar li:first-child {
+  grid-column: auto;
+}
+
+/* The app chapter is one section: a section's space under the green, and its groups held close. */
+.whole.wide {
+  padding-top: var(--design-portfolio-section-space);
+}
+
+.whole > * + .part {
+  margin-top: clamp(40px, 4.5vw, 64px);
+}
+
+/* Without a part number above it, the phone parts' title is level with the title on the phone's screen. */
+@media (min-width: 1201px) {
+  .aside {
+    padding-top: 44px;
+  }
+}
+
+/* Both step arrows are white circles; the one that cannot be pressed is faded. */
+.wide .nav button:disabled {
+  border-color: #ededee;
+  background: #ededee;
+  color: #141416;
+  opacity: .35;
+}
+
+/* The sketch's own layer in the wipe: its paper fills the frame. */
+.beforePad {
+  box-sizing: border-box;
+  height: 100%;
+  background: #ebeaeb;
+}
+
+/* The phone version of the desktop decisions; see the phone rules below. */
+.swipe,
+.dots {
+  display: none;
+}
+
+/* Phones. A stepped part reads top to bottom: its title, the arrows with the count, the step's
+   text, then what the step shows. The arrows come before everything they change, so a tap
+   never changes something that has scrolled away. Each of the three places (text, visual,
+   notes) is as tall as its tallest step, so nothing moves when the step changes. */
+@media (max-width: 720px) {
+  /* Parts 1 and 3: the strip with the arrows moves from under the visual to above it. */
+  .wide:has(> .below) {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .wide:has(> .below) > .below {
+    position: relative;
+    order: 1;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+    margin: 0 0 28px;
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  .wide:has(> .below) > .stack {
+    order: 2;
+  }
+
+  /* The count sits at the end of the arrows' row; the heading takes the full width under it. */
+  .told {
+    position: static;
+  }
+
+  .told .count {
+    top: 0;
+    line-height: 44px;
+  }
+
+  .told .lead h4 {
+    margin: 0 0 8px;
+    padding-right: 0;
+  }
+
+  /* The phone parts take the same order: title, controls, text, phone, notes. */
+  .trio {
+    gap: 0;
+  }
+
+  .trio > .aside,
+  .trio > .about {
+    display: contents;
+  }
+
+  .trio .part {
+    order: 1;
+    margin-bottom: 20px;
+  }
+
+  .trio .nav {
+    order: 2;
+    margin-bottom: 20px;
+  }
+
+  .trio .nav span {
+    margin-left: auto;
+  }
+
+  .trio > .aside > :not(.part) {
+    order: 3;
+    margin-bottom: 32px;
+  }
+
+  .trio .views {
+    order: 4;
+    justify-self: start;
+    height: 50px;
+    padding: 2px;
+    margin-bottom: 32px;
+  }
+
+  .trio .phone {
+    order: 5;
+  }
+
+  /* The phone is drawn smaller here, at 60%, so more of it is on screen at once. Its callout
+     circles are drawn larger to stay the size of the notes' own. */
+  .phone > * {
+    zoom: .6;
+  }
+
+  .phone .marks b {
+    top: -20px;
+    left: -20px;
+    width: 40px;
+    height: 40px;
+    font-size: 20px;
+  }
+
+  .phone .marks span {
+    border-width: 3.5px;
+    border-radius: 13px;
+  }
+
+  .trio > .about > .stack {
+    order: 6;
+    margin-top: 32px;
+  }
+
+  /* Every step's visual is one square place. A single sketch sits in the middle of its paper;
+     a pair shares the height, one above the other. */
+  .early,
+  .early[data-count="2"] {
+    aspect-ratio: 1 / 1;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    grid-auto-rows: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .early > span,
+  .early[data-count="1"] > span,
+  .early[data-card] > span {
+    aspect-ratio: auto;
+  }
+
+  .early[data-card] > span {
+    padding: 6%;
+  }
+
+  /* The desktop decisions have three options to a question, which stack too deep for arrows
+     to make sense. Both questions are shown, each with its options as a row of cards that is
+     swiped sideways. The next card shows at the edge, and dots say which card is in view. */
+  .wide > .stepped {
+    display: none;
+  }
+
+  .swipe {
+    display: grid;
+    gap: 64px;
+  }
+
+  .swipe > div {
+    min-width: 0;
+  }
+
+  .cards {
+    display: flex;
+    gap: 12px;
+    overflow-x: auto;
+    margin: 28px calc(-1 * var(--ux-portfolio-main-padding)) 0;
+    padding-inline: var(--ux-portfolio-main-padding);
+    scroll-padding-inline: var(--ux-portfolio-main-padding);
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+  }
+
+  .cards::-webkit-scrollbar {
+    display: none;
+  }
+
+  .cards > div {
+    flex: 0 0 86%;
+    scroll-snap-align: start;
+  }
+
+  .dots {
+    display: flex;
+    gap: 8px;
+    margin-top: 24px;
+  }
+
+  .dots span {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, .28);
+  }
+
+  .dots span[data-on] {
+    background: #ededee;
+  }
+
+  /* The plan's branch starts on the text margin; its callout circles overhang into the page padding. */
+  .branch {
+    width: min(250px, 100%);
+    padding-left: 0;
+  }
+
+  /* Drawn smaller here, as the phone screens are. The callout circles are drawn larger to
+     stay the size they were. */
+  .branch .called {
+    zoom: calc(250 / 358);
+  }
+
+  .branch .marks b {
+    top: -14px;
+    left: -14px;
+    width: 29px;
+    height: 29px;
+    font-size: 14px;
+  }
+
+  .branch .marks span {
+    border-width: 2.4px;
+    border-radius: 10px;
+  }
+
+  /* The wipe's pills are a full touch target tall, and the frame is taller, so both pictures
+     end clear of them: the planner above, and the sketch drawn in the room above the pills. */
+  .bleed {
+    --pill-y: 13px;
+    --wipe-foot: 80px;
+  }
+
+  .beforePad {
+    padding-bottom: calc((var(--ux-portfolio-main-padding) + 68px) / var(--fit-zoom, 1));
+  }
+
+  /* A callout's numbered notes come after the picture they point at: the reasoning, the
+     plan's branch, then its notes. */
+  .pivot {
+    row-gap: 0;
+  }
+
+  .pivot > .lead {
+    display: contents;
+  }
+
+  .pivot > .branch {
+    order: 1;
+    margin-top: 40px;
+  }
+
+  .pivot .notes {
+    order: 2;
+  }
+}

@@ -2,6 +2,7 @@ import Image from "next/image";
 import type { ReactNode } from "react";
 import { Braces, PanelsTopLeft, SpellCheck2, UsersRound } from "lucide-react";
 import type { DesignPortfolioChapter } from "@/data/design-portfolio";
+import { WatchlistApp, WatchlistLeadIn, WatchlistPlannerVisual } from "@/components/watchlist-planner-portfolio";
 
 export function DesignPortfolioChapterVisual({
   chapter,
@@ -24,13 +25,17 @@ export function DesignPortfolioChapterVisual({
     case "spaces-live-product":
       return <SpacesLiveProductVisual />;
     case "watchlist-introduction":
-      return <WatchlistIntroductionVisual />;
+      return <WatchlistLeadIn />;
     case "watchlist-benchmark":
       return <WatchlistBenchmarkVisual />;
     case "watchlist-structure":
       return <WatchlistStructureVisual />;
-    case "watchlist-connected-product":
-      return <WatchlistConnectedProductVisual />;
+    case "watchlist-saving":
+      return <WatchlistSavingVisual />;
+    case "watchlist-planner":
+      return <WatchlistPlannerVisual />;
+    case "watchlist-app":
+      return <WatchlistApp />;
     case "watchlist-review":
       return <WatchlistDevelopedApplicationVisual />;
     case "finder-problem":
@@ -160,14 +165,15 @@ function PortfolioOverviewJumpLink({ href, project, onClick }: { href: string; p
 function WatchlistIntroductionVisual() {
   return <figure className="design-portfolio-visual design-portfolio-visual--watchlist">
     <div className="design-portfolio-watchlist-screens">
-      <StaticWatchlistPreview staticOnly src="/watchlist/app?view=home" printSrc="/watchlist/print-home-desktop.png" title="Watchlist home on desktop" label="Home · desktop" viewport="desktop" />
-      <StaticWatchlistPreview staticOnly src="/watchlist/app?view=home" printSrc="/watchlist/print-home-mobile.png" title="Watchlist home on mobile" label="Home" viewport="mobile" />
-      <StaticWatchlistPreview staticOnly src="/watchlist/app?view=shows" printSrc="/watchlist/print-shows-mobile.png" title="Watchlist My shows on mobile" label="My shows" viewport="mobile" />
+      <StaticWatchlistPreview staticOnly src="/watchlist/app?view=home" printSrc="/watchlist/app/home-desktop.jpg" title="Watchlist home on desktop" label="Home" viewport="desktop" />
+      <StaticWatchlistPreview staticOnly src="/watchlist/app?view=home" printSrc="/watchlist/app/home-mobile.jpg" title="Watchlist home on mobile" label="Home" viewport="mobile" />
+      <StaticWatchlistPreview staticOnly src="/watchlist/app?view=shows" printSrc="/watchlist/app/shows-mobile.jpg" title="Watchlist My shows on mobile" label="My shows" viewport="mobile" />
     </div>
-    <VisualCaption label="An independent product-design exploration">
-      Watchlist was developed through product framing, comparative research, interaction design
-      and prototyping. The resulting connected application uses a fictional catalogue and stores
-      its state locally.
+    <VisualCaption label="A self-initiated interaction and UI exploration">
+      Watchlist explores how people save series and see what is coming next across many
+      services. It is for planning, not for recording what has been watched. It was taken past
+      static screens into a working product so that behaviour, states and timing could be judged
+      in use, not just in layout.
     </VisualCaption>
   </figure>;
 }
@@ -179,6 +185,7 @@ function StaticWatchlistPreview({
   label,
   viewport,
   staticOnly = false,
+  framed = false,
 }: {
   src: string;
   printSrc: string;
@@ -186,8 +193,18 @@ function StaticWatchlistPreview({
   label: string;
   viewport: "desktop" | "mobile";
   staticOnly?: boolean;
+  /** Phone mockup; only used where mobile screens are shown on their own, never beside desktop. */
+  framed?: boolean;
 }) {
-  return <div className={`design-portfolio-watchlist-screen is-${viewport}${staticOnly ? " is-static" : ""}`}>
+  if (viewport === "mobile" && staticOnly && framed) {
+    return <div className="design-portfolio-watchlist-screen is-mobile is-static is-phone">
+      <span>{label}</span>
+      <div className="design-portfolio-watchlist-preview">
+        <PhoneFrame src={printSrc} alt={title} />
+      </div>
+    </div>;
+  }
+  return <div className={`design-portfolio-watchlist-screen is-${viewport}${staticOnly ? " is-static" : ""}${viewport === "mobile" ? " is-plain" : ""}`}>
     <span>{label}</span>
     <div className="design-portfolio-watchlist-preview">
       {!staticOnly ? <iframe
@@ -201,67 +218,61 @@ function StaticWatchlistPreview({
         className="design-portfolio-watchlist-print-capture"
         src={printSrc}
         width={viewport === "desktop" ? 1440 : 390}
-        height={viewport === "desktop" ? 900 : 844}
-        alt=""
-        aria-hidden="true"
+        height={viewport === "desktop" ? 900 : 797}
+        alt={staticOnly ? title : ""}
+        aria-hidden={staticOnly ? undefined : true}
         unoptimized
       />
     </div>
   </div>;
 }
 
+/** A modern iPhone: bezel, rounded screen, status bar around the Dynamic Island and a home indicator.
+ *  Captures are the app area only (390 x 797); the 47 pt status bar is drawn here. */
+function PhoneFrame({ src, alt }: { src: string; alt: string }) {
+  return <div className="design-portfolio-phone" role="img" aria-label={alt}>
+    <div className="design-portfolio-phone__screen">
+      <div className="design-portfolio-phone__status" aria-hidden="true">
+        <time>9:41</time>
+        <i className="design-portfolio-phone__island" />
+        <span className="design-portfolio-phone__icons">
+          <svg viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1" /><rect x="5" y="5.5" width="3" height="6.5" rx="1" /><rect x="10" y="3" width="3" height="9" rx="1" /><rect x="15" y="0" width="3" height="12" rx="1" /></svg>
+          <svg viewBox="0 0 16 12"><path d="M8 2.6c2.3 0 4.4.9 6 2.4l1.1-1.2A10.2 10.2 0 0 0 8 1C5.3 1 2.8 2 .9 3.8L2 5c1.6-1.5 3.7-2.4 6-2.4Zm0 3.3c1.4 0 2.7.5 3.7 1.4l1.1-1.2A7 7 0 0 0 8 4.3a7 7 0 0 0-4.8 1.8l1.1 1.2A5.4 5.4 0 0 1 8 5.9Zm0 3.2c.6 0 1.1.2 1.5.6L8 11.4 6.5 9.7c.4-.4.9-.6 1.5-.6Z" /></svg>
+          <svg viewBox="0 0 27 13"><rect x=".5" y=".5" width="22" height="12" rx="3.5" fill="none" stroke="currentColor" strokeOpacity=".4" /><rect x="2" y="2" width="19" height="9" rx="2" /><path d="M24.5 4.5v4c.8-.3 1.4-1.1 1.4-2s-.6-1.7-1.4-2Z" fillOpacity=".4" /></svg>
+        </span>
+      </div>
+      <Image className="design-portfolio-phone__capture" src={src} width={780} height={1594} sizes="(max-width: 800px) 70vw, 18vw" alt="" />
+      <i className="design-portfolio-phone__home" aria-hidden="true" />
+    </div>
+  </div>;
+}
+
 function WatchlistBenchmarkVisual() {
   return <figure className="design-portfolio-visual design-portfolio-visual--watchlist">
-    <div className="design-portfolio-watchlist-evidence-group">
-      <h4>Comparative benchmark</h4>
-      <div className="design-portfolio-evidence-board__row is-three-up">
+    <div className="design-portfolio-watchlist-benchmark-board">
+      <a href="/watchlist/benchmark-landscape.jpg" target="_blank" rel="noopener" aria-label="Open the full-size benchmark board">
         <SourceArtefact
-          src="/watchlist/benchmark-provider-radars.png"
-          width={2184}
-          height={1086}
-          alt="Comparative radar diagrams for Trakt, Serializd and JustWatch"
-          unoptimized
+          src="/watchlist/benchmark-landscape.jpg"
+          width={4800}
+          height={2700}
+          alt="Benchmark board of desktop and mobile screenshots from TVmaze, Trakt, Pogdesign TV Calendar, Next Episode, JustWatch, Reelgood and Simkl, with numbered notes by theme"
         />
-        <SourceArtefact
-          src="/watchlist/benchmark-provider-summaries.png"
-          width={2184}
-          height={1836}
-          alt="Strengths and weaknesses summaries for Trakt, Serializd and JustWatch"
-          unoptimized
-        />
-        <SourceArtefact
-          src="/watchlist/benchmark-analysis-collage.png"
-          width={4216}
-          height={5149}
-          alt="Layered annotated benchmark captures from Trakt, Serializd and JustWatch"
-          unoptimized
-        />
-      </div>
+      </a>
+      <h4>Watchlist landscape</h4>
     </div>
-    <div className="design-portfolio-watchlist-evidence-group">
-      <h4>Analysis and opportunity framing</h4>
-      <div className="design-portfolio-evidence-board__row is-two-up design-portfolio-watchlist-synthesis-row">
-        <SourceArtefact
-          src="/watchlist/benchmark-research-outcomes.png"
-          width={5664}
-          height={1764}
-          alt="Research outcomes developed from the comparative benchmark"
-          unoptimized
-        />
-        <SourceArtefact
-          src="/watchlist/benchmark-how-might-we.png"
-          width={4672}
-          height={928}
-          alt="How Might We prompts developed from the benchmark analysis"
-          unoptimized
-        />
+    <figcaption className="design-portfolio-visual__caption">
+      <h3>Built to list and to track, not to plan</h3>
+      <div className="design-portfolio-watchlist-caption-body">
+        <p>
+          TVmaze, Trakt, Pogdesign, Next Episode, JustWatch, Reelgood and Simkl were compared on
+          desktop and mobile. Two findings set the direction.
+        </p>
+        <ol>
+          <li><p>Release views work like broadcast guides, listing every network’s episodes by day or channel. None shows how the seasons you follow run and overlap. That gap became the season planner.</p></li>
+          <li><p>The products are built around tracking. Trakt opens by asking you to track what you’ve watched, Simkl presents itself as a tracking service, and Reelgood’s onboarding starts by adding your streaming services. Watchlist asks for neither: there is nothing to connect and nothing to mark as watched. It is for looking forward to what is coming out.</p></li>
+        </ol>
       </div>
-    </div>
-    <VisualCaption label="Carrying comparative research into product definition">
-      The work moved from a detailed review of established services through synthesis, requirements
-      framing and How Might We prompts. The compressed contact sheet shows the breadth of the
-      investigation without turning the portfolio into a presentation of its individual findings.
-    </VisualCaption>
+    </figcaption>
   </figure>;
 }
 
@@ -293,42 +304,57 @@ function WatchlistStructureVisual() {
   </figure>;
 }
 
-function WatchlistConnectedProductVisual() {
-  return <figure className="design-portfolio-visual design-portfolio-visual--watchlist design-portfolio-visual--watchlist-interactions">
-    <div className="design-portfolio-watchlist-evidence-group">
-      <h4>Annotated interaction sketches</h4>
+function WatchlistSavingVisual() {
+  return <figure className="design-portfolio-visual design-portfolio-visual--watchlist">
+    <div className="design-portfolio-evidence-board">
       <div className="design-portfolio-evidence-board__row is-three-up">
-        <SourceArtefact src="/watchlist/save-progress-series-list-annotations-v2.png" width={1672} height={941} alt="Annotated interaction sketch reviewing a progress-management flow" />
-        <SourceArtefact src="/watchlist/calendar-series-release-zoomed-out-annotations-v1.png" width={1600} height={983} alt="Annotated interaction sketch reviewing a longer planning horizon" />
-        <SourceArtefact src="/watchlist/calendar-series-release-close-annotations-v1.png" width={1736} height={906} alt="Annotated interaction sketch reviewing a closer planning horizon" />
+        <SourceArtefact label="Choose a list while saving" src="/watchlist/choose-list-while-saving-sketch-tight.png" width={2172} height={394} alt="Interaction sketch: choosing a list as part of saving" />
+        <SourceArtefact label="Save and move on" src="/watchlist/save-and-move-on-sketch-tight.png" width={2172} height={442} alt="Interaction sketch: saving with no follow-up" />
+        <SourceArtefact label="Confirm, then organise" src="/watchlist/confirm-then-list-sketch-tight.png" width={2172} height={472} alt="Interaction sketch: confirming the save, then optionally adding to a list" />
       </div>
     </div>
-    <div className="design-portfolio-watchlist-evidence-group">
-      <h4>Focused working model</h4>
-      <div className="design-portfolio-watchlist-working-model">
-        <SourceArtefact src="/watchlist/control-panel-studies/01-zoom-only.png" width={1376} height={777} alt="Early release-planner working model" />
-      </div>
-    </div>
-    <VisualCaption label="Exploring and refining interaction decisions">
-      Annotated sketches recorded design critique and refinement. A focused working model was then
-      used to test behaviour that needed deeper iteration.
+    <VisualCaption label="Three ways to save a show">
+      Choosing a list while saving made the save wait on an organising decision. Saving and moving
+      on was fast but left no route to lists. Confirming the save first, then offering
+      organisation, kept saving instant with lists one step away.
     </VisualCaption>
   </figure>;
 }
 
 function WatchlistDevelopedApplicationVisual() {
+  const pairs = [
+    {
+      desktop: { src: "/watchlist/app/home-desktop.jpg", label: "Overview", title: "Watchlist home overview on desktop" },
+      mobile: { src: "/watchlist/app/nav-mobile.jpg", label: "Navigation", title: "Watchlist navigation on mobile" },
+    },
+    {
+      desktop: { src: "/watchlist/app/upcoming-desktop.jpg", label: "Upcoming releases", title: "Upcoming releases grouped by date certainty on desktop" },
+      mobile: { src: "/watchlist/app/upcoming-mobile.jpg", label: "Release certainty", title: "Upcoming releases grouped by certainty on mobile" },
+    },
+  ];
+  const states = [
+    { src: "/watchlist/app/state-empty-mobile.jpg", label: "Empty library", title: "Empty home with a single next step" },
+    { src: "/watchlist/app/state-no-results-mobile.jpg", label: "No results", title: "Search with no matching shows, echoing the query" },
+    { src: "/watchlist/app/state-undo-mobile.jpg", label: "Removal with undo", title: "Show removed, with an undo action" },
+  ];
   return <figure className="design-portfolio-visual design-portfolio-visual--watchlist design-portfolio-visual--watchlist-application">
-    <div className="design-portfolio-watchlist-developed-screens">
-      <StaticWatchlistPreview staticOnly src="/watchlist/app?view=home" printSrc="/watchlist/print-home-desktop.png" title="Watchlist home on desktop" label="Home · desktop" viewport="desktop" />
-      <StaticWatchlistPreview staticOnly src="/watchlist/app?view=shows" printSrc="/watchlist/print-shows-desktop.png" title="Watchlist My shows on desktop" label="My shows · desktop" viewport="desktop" />
-      <StaticWatchlistPreview staticOnly src="/watchlist/app?view=calendar" printSrc="/watchlist/print-calendar-mobile.png" title="Watchlist calendar on mobile" label="Calendar · mobile" viewport="mobile" />
-      <StaticWatchlistPreview staticOnly src="/watchlist/app?view=account" printSrc="/watchlist/print-account-mobile.png" title="Watchlist preferences on mobile" label="Preferences · mobile" viewport="mobile" />
+    <div className="design-portfolio-evidence-board">
+      {pairs.map((pair) => <div className="design-portfolio-watchlist-evidence-pair" key={pair.desktop.src}>
+        <StaticWatchlistPreview staticOnly src="/watchlist/app" printSrc={pair.desktop.src} title={pair.desktop.title} label={pair.desktop.label} viewport="desktop" />
+        <StaticWatchlistPreview staticOnly src="/watchlist/app" printSrc={pair.mobile.src} title={pair.mobile.title} label={pair.mobile.label} viewport="mobile" />
+      </div>)}
     </div>
-    <VisualCaption label="Taking the product direction into a responsive application">
-      The selected direction was developed into a connected working application across discovery,
-      personal collections, release planning and preferences. These captures show the same product
-      operating across its principal desktop and mobile views; the catalogue is fictional and state
-      is stored locally.
+    <VisualCaption label="One system across desktop and mobile">
+      Each pairing shows a different part of the interface working on real schedules: a home
+      that leads with what changed, and release views that separate confirmed dates from
+      uncertain ones by label and shape as well as tone.
+    </VisualCaption>
+    <div className="design-portfolio-watchlist-states">
+      {states.map((state) => <StaticWatchlistPreview key={state.src} staticOnly framed src="/watchlist/app" printSrc={state.src} title={state.title} label={state.label} viewport="mobile" />)}
+    </div>
+    <VisualCaption label="Empty and failed screens each lead somewhere">
+      An empty library points to one action. A failed search repeats the query and suggests a
+      route. Removing a show is immediate but reversible, and undo puts it back in its lists.
     </VisualCaption>
   </figure>;
 }
@@ -366,10 +392,12 @@ function ProductFinderIntroductionVisual() {
   </figure>;
 }
 
-function VisualCaption({ label, children }: { label: string; children: ReactNode }) {
+// A section with one visual is already titled by its heading, so its caption is the
+// description alone. Give a label only where a section has several visuals to tell apart.
+function VisualCaption({ label, children }: { label?: string; children: ReactNode }) {
   return (
     <figcaption className="design-portfolio-visual__caption">
-      <h3>{label}</h3>
+      {label ? <h3>{label}</h3> : null}
       <p>{children}</p>
     </figcaption>
   );
@@ -529,36 +557,41 @@ function SpacesScopeVisual() {
   return (
     <figure className="design-portfolio-visual">
       <div className="design-portfolio-evidence-board design-portfolio-evidence-board--scope">
-        <SourceArtefact
-          label="Available information and user stories"
-          src="/portfolio-lab/v2/7.png"
-          width={6480}
-          height={2516}
-          alt="Available observations organised into user stories"
-          status="Illustrative framing"
-        />
-        <SourceArtefact
-          label="How Might We qualification"
-          src="/portfolio-lab/qualifying-hmw.png"
-          width={6480}
-          height={4320}
-          alt="How Might We questions organised and qualified against the project problem"
-        />
-        <SourceArtefact
-          label="Information and functional requirements"
-          src="/portfolio-lab/v2/11.png"
-          width={6480}
-          height={4136}
-          alt="Information and functional requirements for space users and space owners"
-        />
-        <SourceArtefact
-          label="Primary and signup flows"
-          src="/portfolio-lab/v2/12.png"
-          width={6480}
-          height={2532}
-          alt="Primary user and signup process flows with challenges, implications and opportunities"
-        />
+        <div className="design-portfolio-evidence-board__row is-scope-top">
+          <SourceArtefact
+            label="Available information and user stories"
+            src="/portfolio-lab/v2/7.png"
+            width={6480}
+            height={2516}
+            alt="Available observations organised into user stories"
+            status="Illustrative framing"
+          />
+          <SourceArtefact
+            label="How Might We qualification"
+            src="/portfolio-lab/qualifying-hmw.png"
+            width={6480}
+            height={4320}
+            alt="How Might We questions organised and qualified against the project problem"
+          />
+        </div>
+        <div className="design-portfolio-evidence-board__row is-scope-bottom">
+          <SourceArtefact
+            label="Information and functional requirements"
+            src="/portfolio-lab/v2/11.png"
+            width={6480}
+            height={4136}
+            alt="Information and functional requirements for space users and space owners"
+          />
+          <SourceArtefact
+            label="Primary and signup flows"
+            src="/portfolio-lab/v2/12.png"
+            width={6480}
+            height={2532}
+            alt="Primary user and signup process flows with challenges, implications and opportunities"
+          />
+        </div>
       </div>
+
       <VisualCaption label="Moving from assumptions into a workable scope">
         This compressed view shows the breadth of the scope work rather than asking the reader to
         inspect every note: user stories, opportunity qualification, requirements and process flows.

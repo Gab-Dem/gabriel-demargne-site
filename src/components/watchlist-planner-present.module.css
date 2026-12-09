@@ -1,0 +1,232 @@
+.shell {
+  display: grid;
+  gap: 18px;
+  width: 960px;
+  color: #ededee;
+  cursor: default;
+}
+
+.shell button {
+  font: inherit;
+  cursor: pointer;
+}
+
+.caption {
+  display: grid;
+  gap: 4px;
+  max-width: 620px;
+  margin: 0;
+  color: #9a9aa1;
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.caption strong {
+  color: #ededee;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+/* ── Switches ── */
+
+.split {
+  display: grid;
+  grid-template-columns: 1fr 252px;
+  gap: 28px;
+  align-items: start;
+}
+
+.small {
+  width: 680px;
+  height: 320px;
+}
+
+.small > * {
+  zoom: .708;
+}
+
+.switches {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.switches li {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 12px;
+}
+
+.switches li[data-active] {
+  background: rgba(255, 255, 255, .05);
+}
+
+.switches strong {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.toggle {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 3px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, .07);
+}
+
+.toggle button {
+  padding: 7px 4px;
+  border: 0;
+  border-radius: 7px;
+  background: none;
+  color: #9a9aa1;
+  font-size: 12px;
+  line-height: 1.2;
+}
+
+.toggle button[aria-pressed="true"] {
+  background: #ededee;
+  color: #141416;
+}
+
+/* ── Steps ── */
+
+.stepBar {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 32px;
+  min-height: 74px;
+}
+
+.stepNav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #9a9aa1;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.stepNav span {
+  margin-right: 8px;
+}
+
+.stepNav button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 999px;
+  background: #ededee;
+  color: #141416;
+}
+
+.stepNav button:disabled {
+  background: rgba(255, 255, 255, .08);
+  color: #6e6e76;
+  cursor: default;
+}
+
+.dots {
+  display: flex;
+  gap: 6px;
+}
+
+.dots button {
+  flex: 1;
+  height: 4px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .14);
+}
+
+.dots button[aria-current="true"] {
+  background: #ededee;
+}
+
+/* ── Wipe ── */
+
+.wipe {
+  position: relative;
+}
+
+.wipeLayer img {
+  display: block;
+  height: auto;
+  border-radius: 12px;
+}
+
+.wipeLayer {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+}
+
+.wipeLayer[data-before] {
+  z-index: 1;
+  background: #0b0b0c;
+}
+
+.wipeLine {
+  position: absolute;
+  top: -8px;
+  bottom: -8px;
+  width: 2px;
+  margin-left: -1px;
+  z-index: 2;
+  background: #0d99ff;
+  pointer-events: none;
+}
+
+.wipeLine b {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  transform: translate(-50%, -50%);
+  border-radius: 999px;
+  background: #0d99ff;
+  color: #fff;
+}
+
+.wipe input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  z-index: 3;
+  opacity: 0;
+  cursor: ew-resize;
+}
+
+.wipeLabels {
+  display: flex;
+  justify-content: space-between;
+  color: #9a9aa1;
+  font-size: 13px;
+}
+
+/* A before image shown whole inside the wipe, on its own paper colour. */
+.wipeLayer .framed {
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+}
+
+.wipeLayer .framed img {
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
+  object-fit: contain;
+}
