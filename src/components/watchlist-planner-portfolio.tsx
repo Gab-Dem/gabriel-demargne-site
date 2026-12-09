@@ -4,7 +4,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { CSSProperties, MouseEvent, ReactNode } from "react";
 import { AnswersPlanner, ChartButton, CoverTable, PhoneScreen, RowsPlanner, TablePlanner } from "./watchlist-planner-mobile";
-import { ALL, EARLIER, Stage, Wipe } from "./watchlist-planner-present";
+import { EARLIER, Wipe } from "./watchlist-planner-present";
 import { EdgeArrows, MonthStrip, OverviewStrip, Pointer, ROWS, Segmented, TimelineSketch, TodayChip, ZoomSlider } from "./watchlist-planner-sketches";
 import sketchStyles from "./watchlist-planner-sketches.module.css";
 import mobileStyles from "./watchlist-planner-mobile.module.css";
@@ -28,7 +28,7 @@ function Fit({ width, fill, children }: { width: number; /** Scale up as well as
     observer.observe(element);
     return () => observer.disconnect();
   }, [width, fill]);
-  return <div ref={ref} className={styles.fit} data-fill={fill ? "" : undefined}><div style={{ width, zoom }}>{children}</div></div>;
+  return <div ref={ref} className={styles.fit} data-fill={fill ? "" : undefined}><div style={{ width, zoom, "--fit-zoom": zoom } as CSSProperties}>{children}</div></div>;
 }
 
 /**
@@ -93,7 +93,7 @@ function Crop({ focus, span, children }: { focus: string; span: number; children
   }, [focus, span]);
   return (
     <div ref={frame} className={styles.crop}>
-      <div ref={inner} style={{ width: 960, zoom: view.zoom, marginLeft: -view.x, marginTop: -view.y }}>{children}</div>
+      <div ref={inner} style={{ width: 960, transformOrigin: "0 0", transform: `scale(${view.zoom}) translate(${-view.x}px, ${-view.y}px)` }}>{children}</div>
     </div>
   );
 }
@@ -101,7 +101,14 @@ function Crop({ focus, span, children }: { focus: string; span: number; children
 // A callout names a part by selector, or by a box in percent of the frame (for a capture).
 // Its fate says what became of the part, so nothing is shown without it.
 type Fate = "Kept" | "Dropped" | "Replaced";
-type Note = { target?: string; box?: [number, number, number, number]; nth?: number; through?: number; fate?: Fate; text: string };
+type Note = {
+  target?: string; box?: [number, number, number, number]; nth?: number; through?: number; fate?: Fate; text: string;
+  /** On phones only: where the numbered circle is centred on the outline, as a share of its
+      width and height. Left out, and on wider screens, it sits on the top left corner. */
+  at?: [number, number];
+  /** Moves the circle off that point, counted in its own radius: [-1.3, 0] sets it clear to the left. */
+  nudge?: [number, number];
+};
 const sel = (name: string) => `.${sketchStyles[name]}`;
 
 // Part 1: what came before the working planner. Real artefacts in the order they were made;
@@ -180,7 +187,16 @@ function Called({ width, notes, children }: { width: number; notes: Note[]; chil
     <div ref={ref} className={styles.called} style={{ width }}>
       {children}
       <div className={styles.marks} aria-hidden="true">
-        {boxes.map((box, index) => box.w ? <span key={index} style={{ left: box.x, top: box.y, width: box.w, height: box.h }}><b>{index + 1}</b></span> : null)}
+        {boxes.map((box, index) => {
+          if (!box.w) return null;
+          const { at, nudge } = notes[index];
+          const number = <b>{index + 1}</b>;
+          return (
+            <span key={index} style={{ left: box.x, top: box.y, width: box.w, height: box.h }}>
+              {at ? <i style={{ "--ax": `${at[0] * 100}%`, "--ay": `${at[1] * 100}%`, "--dx": nudge?.[0] ?? 0, "--dy": nudge?.[1] ?? 0 } as CSSProperties}>{number}</i> : number}
+            </span>
+          );
+        })}
       </div>
     </div>
   );
@@ -369,7 +385,37 @@ const MARKS: Note[] = [
   { target: sel("todayMark"), text: "White is an episode out today. Settled later, on the phone." },
   { target: sel("goo"), nth: 1, text: "Rail and dots are one grey shape. Filled is out, hollow is to come." },
 ];
-const DECIDED: Note[] = [...DESKTOP.flatMap((item) => item.notes), ...MARKS];
+// The finished planner is shown as a capture of itself, 960 wide, so it is the same picture in
+// every browser at every size. Each note's outline is given in percent of that capture.
+const DECIDED_BOXES: [number, number, number, number][] = [
+  [46.78, -0.94, 42.91, 11.75],
+  [89.49, -0.94, 11.14, 11.75],
+  [27.18, 88.98, 69.6, 9.39],
+  [23.43, 11.96, 5, 73.31],
+  [95.53, 11.96, 5, 73.31],
+  [44.28, 25.59, 2.81, 6.35],
+  [27.14, 33.58, 69.68, 14.82],
+];
+// On phones, where the planner is small and the circles are large beside it, each number sits
+// where it reads as belonging to one outline only: on a free stretch of the edge, away from
+// the neighbouring outlines and off the part it points at.
+const DECIDED_AT: Pick<Note, "at" | "nudge">[] = [
+  // Above the slider and above the span button, clear of the controls inside them.
+  { at: [0.5, 0], nudge: [0, -0.8] },
+  { at: [0.5, 0], nudge: [0, -0.8] },
+  // On the left end of the year view.
+  { at: [0, 0.5] },
+  // On top of the earlier column, under the later column: neither sits on its arrow.
+  { at: [0.5, 0] },
+  { at: [0.5, 1] },
+  // Up and to the left of today's dot, off the rail, so it is not read as one of its marks.
+  { at: [0, 0], nudge: [-1.3, -0.7] },
+  // On the row's top edge, in a gap between the dots of the rails above and below.
+  { at: [0.7, 0] },
+];
+const DECIDED: Note[] = [...DESKTOP.flatMap((item) => item.notes), ...MARKS].map((note, index) => ({ text: note.text, box: DECIDED_BOXES[index], ...DECIDED_AT[index] }));
+// eslint-disable-next-line @next/next/no-img-element -- a capture shown at its drawn size
+const FINISHED = <img className={styles.shot} src="/watchlist/planner-finished.png" alt="The finished desktop planner: five saved seasons as rails across six weeks, with a zoom slider, a span button and a year view" width={960} height={426} />;
 
 // The lead-in: what was reviewed, the whole app that was planned, and why marking shows as watched was dropped.
 const PLANNED = [
@@ -455,7 +501,7 @@ function PlannerWipe() {
     <div className={`${styles.panel} ${styles.bleed}`}>
       <Bleed width={960}>
         <div className={styles.compare}>
-          <Wipe value={at} onValue={drag} before={<div className={styles.beforePad}>{EARLIER.sketch}</div>} after={<div className={styles.afterPad}><Stage on={ALL} /></div>} height="calc(474px + (var(--wipe-foot, 66px) + var(--ux-portfolio-main-padding)) / var(--fit-zoom, 1))" labels={["", ""]} />
+          <Wipe value={at} onValue={drag} before={<div className={styles.beforePad}>{EARLIER.sketch}</div>} after={<div className={styles.afterPad}>{FINISHED}</div>} height="calc(474px + (var(--wipe-foot, 66px) + var(--ux-portfolio-main-padding)) / var(--fit-zoom, 1))" labels={["", ""]} />
         </div>
       </Bleed>
       <span data-side="before" aria-hidden="true">Before</span>
@@ -571,7 +617,7 @@ export function WatchlistPlannerVisual() {
       <div id="watchlist-planner-desktop-finished" className={`${styles.panel} ${styles.wide}`}>
         <header className={`${styles.part} ${styles.snug}`}><h3>The finished desktop planner</h3></header>
         {/* The result does not change with the arrows: one planner, with every decided part called out. */}
-        <Fit width={960} fill><div className={styles.stage}><Called width={960} notes={DECIDED}><Stage on={ALL} /></Called></div></Fit>
+        <Fit width={960} fill><div className={styles.stage}><Called width={960} notes={DECIDED}>{FINISHED}</Called></div></Fit>
         <ol className={`${styles.notes} ${styles.under}`}>
           {DECIDED.map((note, index) => <NoteItem key={note.text} note={note} index={index} />)}
         </ol>
