@@ -13486,6 +13486,14 @@ body .ux-portfolio-workspace--watchlist .ux-portfolio-workspace__summary-tool-me
   --design-portfolio-evidence-space: 32px;
   --design-portfolio-grid-gutter: 12px;
   --design-portfolio-grid-row-gap: 18px;
+  /* Type scale. Display and Heading are set on the section headings; everything else in the
+     portfolio uses one of these four. Body and Title share a size and differ by weight. */
+  --design-portfolio-type-body: 17px;
+  --design-portfolio-type-title: 17px;
+  --design-portfolio-type-small: 15px;
+  --design-portfolio-type-label: 13px;
+  /* The contents list is the one exception: at 13px its longest entries run past the column. */
+  --design-portfolio-type-index: 12px;
 }
 
 .design-portfolio-plan .ux-portfolio-workspace__body {
@@ -13584,7 +13592,7 @@ body .ux-portfolio-workspace--watchlist .ux-portfolio-workspace__summary-tool-me
 .design-portfolio-plan__nav-group h3 {
   margin: 0 0 3px;
   color: #111111;
-  font-size: 10px;
+  font-size: var(--design-portfolio-type-label);
   font-weight: 700;
   line-height: 1.4;
 }
@@ -13597,7 +13605,7 @@ body .ux-portfolio-workspace--watchlist .ux-portfolio-workspace__summary-tool-me
   background: transparent;
   color: #7b7b7b;
   font: inherit;
-  font-size: 10px;
+  font-size: var(--design-portfolio-type-index);
   font-weight: 600;
   line-height: 1.4;
   text-align: left;
@@ -13746,7 +13754,7 @@ body .ux-portfolio-workspace--watchlist .ux-portfolio-workspace__summary-tool-me
 .design-portfolio-plan__project-name {
   margin: 0;
   color: var(--design-portfolio-plan-muted);
-  font-size: 11px;
+  font-size: var(--design-portfolio-type-label);
   font-weight: 650;
   letter-spacing: 0.06em;
   line-height: 1.3;
@@ -13764,7 +13772,7 @@ body .ux-portfolio-workspace--watchlist .ux-portfolio-workspace__summary-tool-me
 .design-portfolio-plan__chapter-summary {
   max-width: 52ch;
   color: #333333;
-  font-size: 17px;
+  font-size: var(--design-portfolio-type-body);
   font-weight: 300;
   line-height: 1.5;
 }
@@ -13824,9 +13832,15 @@ body .ux-portfolio-workspace--watchlist .ux-portfolio-workspace__summary-tool-me
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   column-gap: 48px;
-  margin: 0;
-  padding-top: 24px;
-  border-top: 1px solid #d8d8d8;
+  /* A caption describes the artefact above it, so nothing is ruled between them. It sits
+     below the artefact by the page's side padding; 28px of that is the figure's own gap. */
+  margin: calc(var(--ux-portfolio-main-padding) - 28px) 0 0;
+}
+
+/* The rule comes after the description, halfway through the space before the next artefact. */
+.design-portfolio-visual > .design-portfolio-visual__caption:not(:last-child) {
+  padding-bottom: calc(var(--design-portfolio-section-space) / 2);
+  border-bottom: 1px solid #d8d8d8;
 }
 
 .design-portfolio-visual__caption h3,
@@ -13834,9 +13848,14 @@ body .ux-portfolio-workspace--watchlist .ux-portfolio-workspace__summary-tool-me
   margin: 0;
 }
 
+/* A caption without a title keeps its description in the same column as the others. */
+.design-portfolio-visual__caption > p:only-child {
+  grid-column: 2;
+}
+
 .design-portfolio-visual__caption h3 {
   max-width: 26ch;
-  font-size: 16px;
+  font-size: var(--design-portfolio-type-title);
   font-weight: 400;
   line-height: 1.35;
 }
@@ -13844,7 +13863,7 @@ body .ux-portfolio-workspace--watchlist .ux-portfolio-workspace__summary-tool-me
 .design-portfolio-visual__caption p {
   max-width: 58ch;
   color: #404040;
-  font-size: 17px;
+  font-size: var(--design-portfolio-type-body);
   font-weight: 300;
   line-height: 1.55;
 }
@@ -13872,7 +13891,7 @@ body .ux-portfolio-workspace--watchlist .ux-portfolio-workspace__summary-tool-me
 }
 
 .design-portfolio-overview__introduction h3 {
-  font-size: 16px;
+  font-size: var(--design-portfolio-type-title);
   font-weight: 400;
   line-height: 1.35;
 }
@@ -13882,7 +13901,7 @@ body .ux-portfolio-workspace--watchlist .ux-portfolio-workspace__summary-tool-me
 }
 
 .design-portfolio-overview__introduction p {
-  font-size: 17px;
+  font-size: var(--design-portfolio-type-body);
   font-weight: 300;
   line-height: 1.5;
 }
@@ -13970,7 +13989,7 @@ body .ux-portfolio-workspace--watchlist .ux-portfolio-workspace__summary-tool-me
 
 .design-portfolio-overview__meta p {
   color: #111111;
-  font-size: 12px;
+  font-size: var(--design-portfolio-type-label);
   font-weight: 600;
   line-height: 1.4;
   white-space: nowrap;
@@ -13986,7 +14005,7 @@ body .ux-portfolio-workspace--watchlist .ux-portfolio-workspace__summary-tool-me
 
 .design-portfolio-overview__tags span {
   color: #2684e8;
-  font-size: 12px;
+  font-size: var(--design-portfolio-type-label);
   font-weight: 400;
   line-height: 1.4;
 }
@@ -14073,6 +14092,19 @@ body .ux-portfolio-workspace--watchlist .ux-portfolio-workspace__summary-tool-me
   .design-portfolio-plan__chapter.is-introduction {
     min-height: 0;
   }
+
+  /* In the centred column, sections without a background drop their side padding so their
+     content lines up with the edges of the coloured chapter bands. Bands keep their padding. */
+  .design-portfolio-plan__chapter.is-introduction,
+  .design-portfolio-visual:not(.design-portfolio-visual--practice) {
+    padding-right: 0;
+    padding-left: 0;
+  }
+
+  .design-portfolio-visual .design-portfolio-watchlist-benchmark-board {
+    margin-right: 0;
+    margin-left: 0;
+  }
 }
 
 .design-portfolio-plan__chapter.is-introduction .design-portfolio-plan__chapter-header :is(h1, h2) {
@@ -14097,7 +14129,7 @@ body .ux-portfolio-workspace--watchlist .ux-portfolio-workspace__summary-tool-me
 
 .design-portfolio-source__header h4 {
   color: #454545;
-  font-size: 12px;
+  font-size: var(--design-portfolio-type-label);
   font-weight: 500;
   line-height: 1.35;
 }
@@ -14116,7 +14148,7 @@ body .ux-portfolio-workspace--watchlist .ux-portfolio-workspace__summary-tool-me
 
 .design-portfolio-source__status {
   color: #6f6f6f;
-  font-size: 12px;
+  font-size: var(--design-portfolio-type-label);
   font-weight: 400;
   line-height: 1.4;
 }
@@ -14144,7 +14176,7 @@ body .ux-portfolio-workspace--watchlist .ux-portfolio-workspace__summary-tool-me
 .spaces-live-pair h4 {
   margin: 0;
   color: #454545;
-  font-size: 12px;
+  font-size: var(--design-portfolio-type-label);
   font-weight: 500;
   line-height: 1.35;
 }
@@ -14181,9 +14213,17 @@ body .ux-portfolio-workspace--watchlist .ux-portfolio-workspace__summary-tool-me
   align-items: start;
 }
 
-.design-portfolio-evidence-board__row.is-two-up,
-.design-portfolio-evidence-board--scope {
+.design-portfolio-evidence-board__row.is-two-up {
   grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+/* Scope board: each row's columns follow its images' proportions so the pair shares a height. */
+.design-portfolio-evidence-board__row.is-scope-top {
+  grid-template-columns: minmax(0, 1.72fr) minmax(0, 1fr);
+}
+
+.design-portfolio-evidence-board__row.is-scope-bottom {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.63fr);
 }
 
 .design-portfolio-evidence-board__row.is-three-up {
@@ -14223,7 +14263,8 @@ body .ux-portfolio-workspace--watchlist .ux-portfolio-workspace__summary-tool-me
 
 .design-portfolio-watchlist-screens {
   display: grid;
-  grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr));
+  /* Desktop and plain mobile captures share one height (see the evidence-pair ratio). */
+  grid-template-columns: minmax(0, 3.27fr) repeat(2, minmax(0, 1fr));
   gap: var(--design-portfolio-grid-gutter);
   align-items: start;
 }
@@ -14235,6 +14276,103 @@ body .ux-portfolio-workspace--watchlist .ux-portfolio-workspace__summary-tool-me
   align-items: start;
 }
 
+/* ── Phone frame for mobile captures ──
+   Sized with container units so bezel, corners and status bar scale with the frame. */
+.design-portfolio-watchlist-screen.is-phone .design-portfolio-watchlist-preview {
+  aspect-ratio: auto;
+  overflow: visible;
+  background: transparent;
+  container-type: inline-size;
+}
+
+.design-portfolio-phone {
+  padding: 2.6cqw;
+  border-radius: 15.4cqw;
+  background: #0a0a0b;
+  box-shadow: inset 0 0 0 0.5cqw #2c2c30, 0 0 0 1px #3d3d42, 0 2cqw 6cqw rgb(0 0 0 / 0.18);
+}
+
+.design-portfolio-phone__screen {
+  position: relative;
+  overflow: hidden;
+  border-radius: 12.8cqw;
+  background: #0c0c0d;
+}
+
+.design-portfolio-phone__status {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 11.4cqw;
+  padding: 0 6.6cqw 0 9cqw;
+  color: #ffffff;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, sans-serif;
+}
+
+.design-portfolio-phone__status time {
+  font-size: 4.1cqw;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.design-portfolio-phone__island {
+  position: absolute;
+  top: 2.7cqw;
+  left: 50%;
+  width: 29.5cqw;
+  height: 8.6cqw;
+  transform: translateX(-50%);
+  border-radius: 999px;
+  background: #000000;
+}
+
+.design-portfolio-phone__icons {
+  display: inline-flex;
+  gap: 1.5cqw;
+  align-items: center;
+}
+
+.design-portfolio-phone__icons svg {
+  height: 2.9cqw;
+  width: auto;
+  fill: currentColor;
+}
+
+.design-portfolio-phone__icons svg:last-child {
+  height: 3.1cqw;
+}
+
+.design-portfolio-watchlist-screen.is-static .design-portfolio-phone__capture,
+.design-portfolio-phone__capture {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.design-portfolio-phone__home {
+  position: absolute;
+  bottom: 2cqw;
+  left: 50%;
+  width: 34cqw;
+  height: 1.3cqw;
+  transform: translateX(-50%);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.85);
+}
+
+.design-portfolio-watchlist-evidence-pair {
+  display: grid;
+  /* Equal heights: a 16:10 desktop beside a plain 390x797 mobile capture is about 3.27 : 1. */
+  grid-template-columns: minmax(0, 3.27fr) minmax(0, 1fr);
+  gap: var(--design-portfolio-grid-gutter);
+  align-items: start;
+}
+
+.design-portfolio-visual--watchlist-application .design-portfolio-watchlist-preview {
+  background: #0c0c0d;
+}
+
 .design-portfolio-watchlist-screen {
   display: grid;
   gap: 7px;
@@ -14243,7 +14381,7 @@ body .ux-portfolio-workspace--watchlist .ux-portfolio-workspace__summary-tool-me
 
 .design-portfolio-watchlist-screen > span {
   color: #454545;
-  font-size: 12px;
+  font-size: var(--design-portfolio-type-label);
   font-weight: 500;
   line-height: 1.35;
 }
@@ -14388,13 +14526,33 @@ body .ux-portfolio-workspace--watchlist .ux-portfolio-workspace__summary-tool-me
 .design-portfolio-watchlist-evidence-group > h4 {
   margin: 0;
   color: #454545;
-  font-size: 12px;
+  font-size: var(--design-portfolio-type-label);
   font-weight: 500;
   line-height: 1.35;
 }
 
 .design-portfolio-watchlist-synthesis-row {
   grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+}
+
+/* Benchmark board: edge to edge and flush under the chapter header, with its title
+   laid over the empty band the export leaves at the top of the image. */
+.design-portfolio-watchlist-benchmark-board {
+  position: relative;
+  margin: calc(-1 * var(--design-portfolio-evidence-space)) calc(-1 * var(--ux-portfolio-main-padding)) 0;
+  background: #1e1e1e;
+}
+
+.design-portfolio-watchlist-benchmark-board > h4 {
+  position: absolute;
+  top: var(--ux-portfolio-main-padding);
+  left: var(--ux-portfolio-main-padding);
+  margin: 0;
+  color: #ededee;
+  font-size: var(--design-portfolio-type-title);
+  font-weight: 400;
+  line-height: 1.35;
+  pointer-events: none;
 }
 
 .design-portfolio-watchlist-structure-sequence {
@@ -14503,6 +14661,8 @@ body .ux-portfolio-workspace--watchlist .ux-portfolio-workspace__summary-tool-me
   grid-template-columns: 26px minmax(0, 1fr);
   column-gap: 16px;
   row-gap: 8px;
+  /* Keep heading and text together when a neighbour in the row is taller. */
+  align-content: start;
 }
 
 .design-portfolio-practice-principle-icon {
@@ -14518,13 +14678,13 @@ body .ux-portfolio-workspace--watchlist .ux-portfolio-workspace__summary-tool-me
 
 .design-portfolio-practice-ai-content .design-portfolio-practice-principles h4 {
   max-width: none;
-  font-size: 19px;
+  font-size: var(--design-portfolio-type-title);
   line-height: 1.2;
 }
 
 .design-portfolio-practice-ai-content .design-portfolio-practice-principles p {
   max-width: none;
-  font-size: 16px;
+  font-size: var(--design-portfolio-type-body);
   line-height: 1.5;
 }
 
@@ -14541,14 +14701,14 @@ body .ux-portfolio-workspace--watchlist .ux-portfolio-workspace__summary-tool-me
 }
 
 .design-portfolio-practice-section__header h3 {
-  font-size: 22px;
-  font-weight: 500;
+  font-size: var(--design-portfolio-type-title);
+  font-weight: 400;
   line-height: 1.2;
 }
 
 .design-portfolio-practice-section__header p {
   max-width: 58ch;
-  font-size: 15px;
+  font-size: var(--design-portfolio-type-body);
   font-weight: 300;
   line-height: 1.5;
 }
@@ -14573,14 +14733,14 @@ body .ux-portfolio-workspace--watchlist .ux-portfolio-workspace__summary-tool-me
 .design-portfolio-practice-principles h4 {
   max-width: 20ch;
   color: #ffffff;
-  font-size: 17px;
-  font-weight: 500;
+  font-size: var(--design-portfolio-type-title);
+  font-weight: 400;
   line-height: 1.25;
 }
 
 .design-portfolio-practice-principles p {
   color: rgba(255, 255, 255, 0.76);
-  font-size: 14px;
+  font-size: var(--design-portfolio-type-body);
   font-weight: 300;
   line-height: 1.5;
 }
@@ -14745,9 +14905,21 @@ body .ux-portfolio-workspace--watchlist .ux-portfolio-workspace__summary-tool-me
   }
 
   .design-portfolio-plan__mobile-nav-group {
+    position: relative;
     margin-top: 20px;
-    padding-left: 14px;
-    border-left: 4px solid var(--design-portfolio-nav-project-colour, transparent);
+    padding-left: 18px;
+  }
+
+  /* The project's colour strip, with rounded ends as in the desktop side navigation. */
+  .design-portfolio-plan__mobile-nav-group:not([data-project="Portfolio"], [data-project="Design practice"])::before {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 4px;
+    border-radius: 999px;
+    background: var(--design-portfolio-nav-project-colour, transparent);
+    content: "";
   }
 
   .design-portfolio-plan__mobile-nav-group[data-project="Portfolio"] {
@@ -14881,6 +15053,10 @@ body .ux-portfolio-workspace--watchlist .ux-portfolio-workspace__summary-tool-me
     row-gap: 24px;
   }
 
+  .design-portfolio-visual__caption > p:only-child {
+    grid-column: 1;
+  }
+
   .design-portfolio-overview {
     grid-template-columns: minmax(0, 1fr);
     gap: 38px;
@@ -14921,7 +15097,7 @@ body .ux-portfolio-workspace--watchlist .ux-portfolio-workspace__summary-tool-me
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .design-portfolio-watchlist-screens .design-portfolio-watchlist-screen.is-mobile .design-portfolio-watchlist-preview {
+  .design-portfolio-watchlist-screens .design-portfolio-watchlist-screen.is-mobile:not(.is-phone):not(.is-plain) .design-portfolio-watchlist-preview {
     box-sizing: border-box;
     aspect-ratio: auto;
     padding: 6px;
@@ -14931,7 +15107,7 @@ body .ux-portfolio-workspace--watchlist .ux-portfolio-workspace__summary-tool-me
     box-shadow: 0 7px 18px rgba(20, 24, 26, 0.14);
   }
 
-  .design-portfolio-watchlist-screens .design-portfolio-watchlist-screen.is-mobile .design-portfolio-watchlist-print-capture {
+  .design-portfolio-watchlist-screens .design-portfolio-watchlist-screen.is-mobile:not(.is-phone):not(.is-plain) .design-portfolio-watchlist-print-capture {
     border-radius: 16px;
   }
 
@@ -14949,7 +15125,7 @@ body .ux-portfolio-workspace--watchlist .ux-portfolio-workspace__summary-tool-me
 
   .design-portfolio-visual--watchlist-application .design-portfolio-watchlist-screen > span,
   .design-portfolio-visual--watchlist-interactions .design-portfolio-watchlist-evidence-group > h4 {
-    font-size: 12px;
+    font-size: var(--design-portfolio-type-label);
   }
 
   .design-portfolio-visual--watchlist-interactions .design-portfolio-evidence-board__row.is-three-up {
@@ -15010,6 +15186,11 @@ body .ux-portfolio-workspace--watchlist .ux-portfolio-workspace__summary-tool-me
 }
 
 @media screen and (max-width: 600px) {
+  /* Stacked under its image on a phone, a title needs a step up to read as one. */
+  .design-portfolio-plan {
+    --design-portfolio-type-title: 19px;
+  }
+
   .design-portfolio-plan {
     --design-portfolio-grid-gutter: 24px;
     --design-portfolio-grid-row-gap: 28px;
@@ -15048,7 +15229,7 @@ body .ux-portfolio-workspace--watchlist .ux-portfolio-workspace__summary-tool-me
   .design-portfolio-overview__introduction--mobile h3 {
     order: 1;
     margin-bottom: 30px;
-    font-size: 18px;
+    font-size: var(--design-portfolio-type-title);
     font-weight: 400;
     line-height: 1.3;
   }
@@ -15080,32 +15261,32 @@ body .ux-portfolio-workspace--watchlist .ux-portfolio-workspace__summary-tool-me
   }
 
   .design-portfolio-plan__project-name {
-    font-size: 13px;
+    font-size: var(--design-portfolio-type-label);
     font-weight: 400;
   }
 
   .design-portfolio-overview__introduction p {
-    font-size: 18px;
+    font-size: var(--design-portfolio-type-body);
     line-height: 1.55;
   }
 
   .design-portfolio-plan__chapter-summary {
-    font-size: 18px;
+    font-size: var(--design-portfolio-type-body);
     line-height: 1.5;
   }
 
   .design-portfolio-visual__caption p {
-    font-size: 17px;
+    font-size: var(--design-portfolio-type-body);
     line-height: 1.5;
   }
 
   .design-portfolio-visual__caption h3 {
-    font-size: 21px;
+    font-size: var(--design-portfolio-type-title);
   }
 
   .design-portfolio-overview__introduction--mobile h3 {
     margin-bottom: 30px;
-    font-size: 18px;
+    font-size: var(--design-portfolio-type-title);
     font-weight: 400;
     line-height: 1.3;
   }
@@ -15231,23 +15412,23 @@ body .ux-portfolio-workspace--watchlist .ux-portfolio-workspace__summary-tool-me
   }
 
   .design-portfolio-source__status {
-    font-size: 15px;
+    font-size: var(--design-portfolio-type-label);
   }
 
   .design-portfolio-practice-section__header h3 {
-    font-size: 22px;
+    font-size: var(--design-portfolio-type-title);
   }
 
   .design-portfolio-practice-section__header p {
-    font-size: 17px;
+    font-size: var(--design-portfolio-type-body);
   }
 
   .design-portfolio-practice-principles h4 {
-    font-size: 18px;
+    font-size: var(--design-portfolio-type-title);
   }
 
   .design-portfolio-practice-principles p {
-    font-size: 16px;
+    font-size: var(--design-portfolio-type-body);
   }
 
   .design-portfolio-plan__chapter.is-project-start:not(.is-introduction) .design-portfolio-plan__chapter-header :is(h1, h2) {
@@ -15258,7 +15439,8 @@ body .ux-portfolio-workspace--watchlist .ux-portfolio-workspace__summary-tool-me
   .design-portfolio-evidence-board__row.is-two-up,
   .design-portfolio-evidence-board__row.is-three-up,
   .design-portfolio-evidence-board__row.is-four-up,
-  .design-portfolio-evidence-board--scope,
+  .design-portfolio-evidence-board__row.is-scope-top,
+  .design-portfolio-evidence-board__row.is-scope-bottom,
   .design-portfolio-watchlist-developed-screens,
   .design-portfolio-watchlist-wireframe-grid .watchlist-artifact--wireframes {
     grid-template-columns: minmax(0, 1fr);
@@ -15292,7 +15474,7 @@ body .ux-portfolio-workspace--watchlist .ux-portfolio-workspace__summary-tool-me
   .spaces-live-pair h4,
   .design-portfolio-watchlist-screen > span,
   .design-portfolio-watchlist-evidence-group > h4 {
-    font-size: 16px;
+    font-size: var(--design-portfolio-type-label);
     font-weight: 300;
   }
 }
@@ -15364,4 +15546,72 @@ body .ux-portfolio-workspace--watchlist .ux-portfolio-workspace__summary-tool-me
     height: auto;
   }
 
+}
+
+/* ── Watchlist: benchmark findings, interaction decisions and states ── */
+/* Benchmark caption: an introduction followed by the three gaps, in the caption's own type. */
+.design-portfolio-watchlist-caption-body {
+  display: grid;
+  gap: 1em;
+}
+
+.design-portfolio-watchlist-caption-body ol {
+  display: grid;
+  gap: 1em;
+  margin: 0;
+  padding: 0 0 0 1.2em;
+  color: #404040;
+  font-size: 17px;
+  font-weight: 300;
+}
+
+/* Captures shown on their own app background, like the IA source above. */
+.design-portfolio-visual--watchlist .design-portfolio-evidence-board__row .design-portfolio-watchlist-matted .design-portfolio-source__image {
+  position: relative;
+  aspect-ratio: 16 / 10;
+}
+
+.design-portfolio-visual--watchlist .design-portfolio-evidence-board__row .design-portfolio-watchlist-matted.is-dark .design-portfolio-source__image {
+  background: #0c0c0d;
+}
+
+.design-portfolio-visual--watchlist .design-portfolio-evidence-board__row .design-portfolio-watchlist-matted.is-light .design-portfolio-source__image {
+  background: #eeebe4;
+}
+
+.design-portfolio-visual--watchlist .design-portfolio-evidence-board__row .design-portfolio-watchlist-matted .design-portfolio-source__image img {
+  position: absolute;
+  inset: 5%;
+  width: 90%;
+  height: 90%;
+  object-fit: contain;
+  object-position: center;
+}
+
+.design-portfolio-watchlist-states {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--design-portfolio-grid-gutter);
+  align-items: start;
+}
+
+@media (max-width: 800px) {
+  .design-portfolio-watchlist-states {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* What follows a caption sits as far below the rule as the description sits above it. */
+.design-portfolio-visual > .design-portfolio-visual__caption + * {
+  margin-top: calc(var(--design-portfolio-section-space) / 2 - 28px);
+}
+
+/* Plain mobile captures beside desktop: same square edges, no device frame. */
+.design-portfolio-watchlist-screen.is-mobile.is-plain .design-portfolio-watchlist-preview {
+  aspect-ratio: 390 / 797;
+}
+
+/* Watchlist ends on black, so the next project's band follows it with no white between. */
+#watchlist-app + .design-portfolio-plan__chapter.is-project-start {
+  margin-top: 0;
 }

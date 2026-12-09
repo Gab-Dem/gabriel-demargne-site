@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { MobilePageBack } from "@/components/mobile-page-back";
 import type { DesignPortfolioChapter } from "@/data/design-portfolio";
@@ -25,7 +25,7 @@ export function DesignPortfolioPlan({
   const [showMobileContents, setShowMobileContents] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
   const mobileShellRef = useRef<HTMLDivElement>(null);
-  const activeChapter = chapters.find((chapter) => chapter.slug === activeSlug) ?? chapters[0];
+  const activeChapter = chapters.find((chapter) => chapter.slug === activeSlug || chapter.sections?.some((section) => section.id === activeSlug)) ?? chapters[0];
   const activeMobileLabel = activeSlug === "design-practice-ai"
     ? "Design Practices · Appropriate use of AI"
     : activeChapter?.project === "Portfolio"
@@ -33,7 +33,7 @@ export function DesignPortfolioPlan({
       : activeChapter?.project === "Design practice"
         ? "Design Practices"
         : activeChapter
-          ? `${projectNavigationTitles[activeChapter.project] ?? activeChapter.project} · ${activeChapter.navLabel}`
+          ? `${projectNavigationTitles[activeChapter.project] ?? activeChapter.project} · ${activeChapter.sections?.find((section) => section.id === activeSlug)?.label ?? activeChapter.navLabel}`
           : "Design Portfolio";
   const groupedChapters = useMemo(
     () =>
@@ -51,7 +51,8 @@ export function DesignPortfolioPlan({
     if (!root) return;
 
     const sections = chapters
-      .map((chapter) => document.getElementById(chapter.slug))
+      .flatMap((chapter) => [chapter.slug, ...(chapter.sections ?? []).map((section) => section.id)])
+      .map((id) => document.getElementById(id))
       .concat([
         document.getElementById("design-practice-ai"),
       ])
@@ -256,7 +257,7 @@ export function DesignPortfolioPlan({
               {group.project !== "Portfolio" ? <p>{projectNavigationTitles[group.project] ?? group.project}</p> : null}
               {group.project === "Design practice" ? (
                 <button type="button" aria-current={activeSlug === "design-practice-ai" ? "location" : undefined} onClick={() => goToSection("design-practice-ai")}>Appropriate use of AI</button>
-              ) : group.chapters.map((chapter) => (
+              ) : group.chapters.flatMap((chapter) => [
                 <button
                   type="button"
                   key={chapter.slug}
@@ -264,8 +265,13 @@ export function DesignPortfolioPlan({
                   onClick={() => goToChapter(chapter.slug)}
                 >
                   {chapter.navLabel}
-                </button>
-              ))}
+                </button>,
+                ...(chapter.sections ?? []).map((section) => (
+                  <button type="button" key={section.id} aria-current={activeSlug === section.id ? "location" : undefined} onClick={() => goToSection(section.id)}>
+                    {section.label}
+                  </button>
+                )),
+              ])}
             </div>
           ))}
         </nav>
@@ -295,19 +301,32 @@ export function DesignPortfolioPlan({
                     <span className="design-portfolio-plan__nav-tag">[AI Practice]</span>
                   </button>
                 ) : group.chapters.map((chapter) => {
-                  const isActive = chapter.slug === activeChapter?.slug;
+                  const isActive = chapter.slug === activeChapter?.slug && !chapter.sections?.some((section) => section.id === activeSlug);
 
                   return (
-                    <button
-                      type="button"
-                      className={isActive ? "is-active" : undefined}
-                      aria-current={isActive ? "location" : undefined}
-                      onClick={() => goToChapter(chapter.slug)}
-                      key={chapter.slug}
-                    >
-                      <span>{chapter.navLabel} </span>
-                      <span className="design-portfolio-plan__nav-tag">[{chapter.navTag}]</span>
-                    </button>
+                    <Fragment key={chapter.slug}>
+                      <button
+                        type="button"
+                        className={isActive ? "is-active" : undefined}
+                        aria-current={isActive ? "location" : undefined}
+                        onClick={() => goToChapter(chapter.slug)}
+                      >
+                        <span>{chapter.navLabel} </span>
+                        <span className="design-portfolio-plan__nav-tag">[{chapter.navTag}]</span>
+                      </button>
+                      {chapter.sections?.map((section) => (
+                        <button
+                          type="button"
+                          className={activeSlug === section.id ? "is-active" : undefined}
+                          aria-current={activeSlug === section.id ? "location" : undefined}
+                          onClick={() => goToSection(section.id)}
+                          key={section.id}
+                        >
+                          <span>{section.label} </span>
+                          <span className="design-portfolio-plan__nav-tag">[{section.tag}]</span>
+                        </button>
+                      ))}
+                    </Fragment>
                   );
                 })}
               </section>

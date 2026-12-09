@@ -1,0 +1,1305 @@
+/* Season planner sketches, drawn with the Watchlist app's dark tokens. */
+.sketch {
+  --ink: #ededee;
+  --muted: #9a9aa1;
+  --subtle: #6e6e76;
+  --edge: rgba(255, 255, 255, .075);
+  --board: #141416;
+  --series-col: 230px;
+  --row-h: 52px;
+  position: relative;
+  display: grid;
+  gap: 14px;
+  width: 960px;
+  color: var(--ink);
+  font-family: var(--wl-sans), Geist, "Helvetica Neue", Arial, sans-serif;
+}
+
+.sketch svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* ── Toolbar ── */
+.toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  min-height: 42px;
+}
+
+.title strong {
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -.03em;
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.segmented {
+  display: inline-flex;
+  gap: 2px;
+  padding: 4px;
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, .03);
+}
+
+.segmented span {
+  display: inline-flex;
+  align-items: center;
+  min-height: 30px;
+  padding: 0 12px;
+  border-radius: 8px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.segmented span[data-active] {
+  background: var(--ink);
+  color: #0c0c0d;
+}
+
+.iconButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 38px;
+  height: 38px;
+  padding: 0 10px;
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, .03);
+  color: var(--ink);
+}
+
+.iconButton em {
+  font-size: 13px;
+  font-style: normal;
+  font-weight: 500;
+}
+
+/* ── Board ── */
+.board {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--series-col) minmax(0, 1fr);
+  overflow: hidden;
+  border: 1px solid var(--edge);
+  border-radius: 16px;
+  background: var(--board);
+}
+
+.corner {
+  display: flex;
+  align-items: center;
+  height: 40px;
+  padding: 0 18px;
+  border-right: 1px solid var(--edge);
+  border-bottom: 1px solid var(--edge);
+  color: var(--subtle);
+  font-family: var(--wl-mono), "Geist Mono", ui-monospace, monospace;
+  font-size: 10.5px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+.axis {
+  position: relative;
+  height: 40px;
+  border-bottom: 1px solid var(--edge);
+}
+
+.axis span {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  padding-left: 8px;
+  border-left: 1px solid var(--edge);
+  color: var(--muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.axis span[data-strong] {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.row {
+  display: contents;
+}
+
+.series {
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+  height: var(--row-h);
+  padding: 0 18px;
+  border-right: 1px solid var(--edge);
+  border-bottom: 1px solid rgba(255, 255, 255, .05);
+}
+
+.series img {
+  width: 26px;
+  height: 38px;
+  border-radius: 5px;
+  object-fit: cover;
+}
+
+.series strong {
+  overflow: hidden;
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: -.015em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.series em {
+  color: var(--subtle);
+  font-family: var(--wl-mono), "Geist Mono", ui-monospace, monospace;
+  font-size: 10.5px;
+  font-style: normal;
+}
+
+.track {
+  position: relative;
+  height: var(--row-h);
+  border-bottom: 1px solid rgba(255, 255, 255, .05);
+}
+
+.rail {
+  position: absolute;
+  top: 50%;
+  height: 4px;
+  transform: translateY(-50%);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .2);
+}
+
+.rail[data-clipped-start] {
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+
+.rail[data-clipped-end] {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+/* Out: solid. Still to come: hollow. */
+.mark {
+  position: absolute;
+  top: 50%;
+  z-index: 1;
+  transform: translate(-50%, -50%);
+  border: 2px solid #6e6e76;
+  border-radius: 999px;
+  background: var(--board);
+}
+
+.mark[data-out] {
+  border-color: var(--ink);
+  background: var(--ink);
+}
+
+.overlay {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: var(--series-col);
+  pointer-events: none;
+}
+
+.today {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 2;
+  width: 1px;
+  background: var(--ink);
+}
+
+.today span {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  padding: 3px 7px;
+  transform: translateX(-50%);
+  border-radius: 999px;
+  background: var(--ink);
+  color: #0c0c0d;
+  font-family: var(--wl-mono), "Geist Mono", ui-monospace, monospace;
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+
+/* ── Zoom slider ── */
+.slider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.sliderTrack {
+  position: relative;
+  width: 300px;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .14);
+}
+
+.sliderTrack i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  border-radius: inherit;
+  background: var(--ink);
+}
+
+.sliderTrack b {
+  position: absolute;
+  top: 50%;
+  width: 18px;
+  height: 18px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: var(--ink);
+  box-shadow: 0 0 0 4px rgba(237, 237, 238, .16);
+}
+
+.sliderStops {
+  position: absolute;
+  top: 14px;
+  right: 0;
+  left: 0;
+  display: flex;
+  justify-content: space-between;
+  color: var(--subtle);
+  font-size: 11px;
+}
+
+/* ── Overview strip ── */
+.overview {
+  display: grid;
+  gap: 6px;
+  padding: 12px 14px 14px;
+  border: 1px solid var(--edge);
+  border-radius: 14px;
+  background: var(--board);
+}
+
+.overviewMonths,
+.overviewLines {
+  position: relative;
+}
+
+.overviewMonths {
+  height: 14px;
+}
+
+.overviewMonths span {
+  position: absolute;
+  color: var(--subtle);
+  font-size: 10.5px;
+}
+
+.overviewLines {
+  display: grid;
+  gap: 6px;
+  padding: 6px 0;
+}
+
+.overviewLines i {
+  position: relative;
+  display: block;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .4);
+}
+
+.overviewToday {
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  width: 1px;
+  background: var(--ink);
+}
+
+.window {
+  position: absolute;
+  top: -8px;
+  bottom: -8px;
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+  background: rgba(237, 237, 238, .1);
+}
+
+.window u {
+  position: absolute;
+  top: 50%;
+  width: 6px;
+  height: 22px;
+  transform: translateY(-50%);
+  border-radius: 3px;
+  background: var(--ink);
+}
+
+.window u:first-child {
+  left: -4px;
+}
+
+.window u:last-child {
+  right: -4px;
+}
+
+/* ── Moving in time ── */
+.todayChip {
+  position: absolute;
+  top: 8px;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 10px 5px 6px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: #0c0c0d;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.todayChip[data-side="left"] {
+  left: 10px;
+}
+
+.todayChip[data-side="right"] {
+  right: 10px;
+  padding: 5px 6px 5px 10px;
+}
+
+.edgeArrow {
+  position: absolute;
+  top: calc(50% + 20px);
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  transform: translateY(-50%);
+  border: 1px solid rgba(255, 255, 255, .14);
+  border-radius: 50%;
+  background: #1f1f23;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .45);
+}
+
+.edgeArrow[data-side="left"] {
+  left: 12px;
+}
+
+.edgeArrow[data-side="right"] {
+  right: 12px;
+}
+
+.edgeArrow em {
+  position: absolute;
+  right: 46px;
+  padding: 5px 9px;
+  border-radius: 8px;
+  background: #2a2a2f;
+  color: var(--ink);
+  font-size: 12px;
+  font-style: normal;
+  white-space: nowrap;
+}
+
+.pointer {
+  position: absolute;
+  z-index: 4;
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  color: #fff;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .6));
+}
+
+.sketch .pointer svg {
+  width: 22px;
+  height: 22px;
+  fill: #0c0c0d;
+}
+
+.pointer em {
+  margin-top: 18px;
+  padding: 5px 9px;
+  border-radius: 8px;
+  background: #2a2a2f;
+  font-size: 12px;
+  font-style: normal;
+  white-space: nowrap;
+}
+
+.zoomOrigin {
+  position: absolute;
+  top: 40px;
+  bottom: 0;
+  width: 0;
+  border-left: 1px dashed rgba(255, 255, 255, .45);
+}
+
+.monthStrip {
+  display: flex;
+  padding: 4px;
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, .03);
+}
+
+.monthStrip span {
+  display: inline-flex;
+  align-items: center;
+  min-height: 30px;
+  padding: 0 11px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.monthStrip span[data-in-view] {
+  background: rgba(237, 237, 238, .14);
+  color: var(--ink);
+}
+
+.monthStrip span[data-start] {
+  border-radius: 8px 0 0 8px;
+}
+
+.monthStrip span[data-end] {
+  border-radius: 0 8px 8px 0;
+}
+
+/* ── Exact dates ── */
+.rangeButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  margin-left: -10px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, .07);
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -.03em;
+}
+
+.popover {
+  position: absolute;
+  z-index: 5;
+  padding: 18px;
+  border: 1px solid rgba(255, 255, 255, .12);
+  border-radius: 16px;
+  background: #1c1c20;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, .55);
+}
+
+.calendars {
+  display: flex;
+  gap: 28px;
+}
+
+.calendar strong {
+  display: block;
+  margin-bottom: 10px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.calendarGrid {
+  display: grid;
+  grid-template-columns: repeat(7, 30px);
+  row-gap: 4px;
+}
+
+.calendarGrid small,
+.calendarGrid span {
+  display: grid;
+  place-items: center;
+  height: 28px;
+  font-size: 12px;
+}
+
+.calendarGrid small {
+  color: var(--subtle);
+}
+
+.calendarGrid span {
+  color: var(--muted);
+}
+
+.calendarGrid span[data-in-range] {
+  background: rgba(237, 237, 238, .14);
+  color: var(--ink);
+}
+
+.calendarGrid span[data-edge] {
+  border-radius: 8px;
+  background: var(--ink);
+  color: #0c0c0d;
+  font-weight: 600;
+}
+
+.calendarGrid span[data-today] {
+  box-shadow: inset 0 0 0 1px var(--ink);
+  border-radius: 8px;
+}
+
+.popover footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--edge);
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.popover footer b {
+  padding: 8px 12px;
+  border-radius: 9px;
+  background: var(--ink);
+  color: #0c0c0d;
+  font-size: 13px;
+}
+
+.goTo {
+  position: absolute;
+  z-index: 5;
+  width: 300px;
+}
+
+.goToField {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--ink);
+  border-radius: 10px;
+  background: #1c1c20;
+  box-shadow: 0 0 0 1px var(--ink);
+  font-size: 14px;
+}
+
+.goToField i {
+  width: 1px;
+  height: 18px;
+  margin-left: -6px;
+  background: var(--ink);
+}
+
+.goTo ul {
+  margin: 8px 0 0;
+  padding: 6px;
+  border: 1px solid rgba(255, 255, 255, .12);
+  border-radius: 12px;
+  background: #1c1c20;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, .55);
+  list-style: none;
+}
+
+.goTo li {
+  padding: 9px 10px;
+  border-radius: 8px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.goTo li[data-active] {
+  background: rgba(237, 237, 238, .1);
+  color: var(--ink);
+}
+
+/* ── Hours ── */
+.hourLine {
+  position: absolute;
+  top: 40px;
+  bottom: 0;
+  width: 1px;
+  background: rgba(255, 255, 255, .04);
+}
+
+.hourLabel {
+  position: absolute;
+  top: 50%;
+  margin-left: 18px;
+  transform: translateY(-50%);
+  color: var(--muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.hourLabel[data-before] {
+  margin-left: 0;
+  transform: translate(calc(-100% - 18px), -50%);
+}
+
+.footnote {
+  margin: 0;
+  color: var(--subtle);
+  font-size: 12.5px;
+}
+
+/* ── Passive overview: an indicator, not a control ── */
+.overview[data-passive] {
+  gap: 4px;
+  padding: 8px 12px 8px;
+  border-color: transparent;
+  background: transparent;
+}
+
+.overview[data-passive] .overviewLines {
+  gap: 3px;
+  padding: 3px 0;
+}
+
+.overview[data-passive] .overviewLines i {
+  height: 3px;
+  background: rgba(255, 255, 255, .22);
+}
+
+.overview[data-passive] .window {
+  top: -4px;
+  bottom: -4px;
+  border: 0;
+  border-radius: 4px;
+  background: rgba(237, 237, 238, .14);
+}
+
+/* ── Mini year strip: the year at its smallest, no month names ── */
+.title {
+  display: grid;
+  gap: 8px;
+}
+
+.miniYear {
+  position: relative;
+  flex-shrink: 0;
+  padding: 3px 0;
+}
+
+.miniYear s {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: rgba(255, 255, 255, .1);
+}
+
+.miniLines {
+  position: relative;
+  display: grid;
+  gap: 2px;
+}
+
+.miniLines i {
+  position: relative;
+  display: block;
+  height: 2px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .32);
+}
+
+.miniYear:not([data-seasons]) .miniLines i {
+  height: 3px;
+  background: rgba(255, 255, 255, .12);
+}
+
+.miniWindow {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: 3px;
+  background: rgba(237, 237, 238, .16);
+  box-shadow: inset 0 0 0 1px rgba(237, 237, 238, .35);
+}
+
+.miniToday {
+  position: absolute;
+  top: -2px;
+  bottom: -2px;
+  width: 1px;
+  background: var(--ink);
+}
+
+/* Scrollbar: a single thin bar under the board, the view as its thumb. */
+.miniYear[data-scrollbar] {
+  margin: -4px 16px 0 calc(var(--series-col) + 16px);
+  padding: 0;
+}
+
+.miniYear[data-scrollbar] .miniLines i {
+  height: 4px;
+  background: rgba(255, 255, 255, .08);
+}
+
+.miniYear[data-scrollbar] .miniWindow {
+  top: 0;
+  bottom: 0;
+  box-shadow: none;
+  border-radius: 999px;
+  background: rgba(237, 237, 238, .45);
+}
+
+.miniYear[data-scrollbar] .miniToday {
+  top: -3px;
+  bottom: -3px;
+}
+
+/* Under: the toolbar strip moved below the board, framed as a second, shorter board. */
+.miniFrame {
+  display: grid;
+  grid-template-columns: var(--series-col) minmax(0, 1fr);
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+  background: var(--board);
+}
+
+.miniCorner {
+  display: grid;
+  align-content: center;
+  gap: 5px;
+  padding: 0 18px;
+  border-right: 1px solid var(--edge);
+  color: var(--subtle);
+  font-family: var(--wl-mono), "Geist Mono", ui-monospace, monospace;
+  font-size: 10.5px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+/* The year view's first and last month, under its label rather than on the strip. */
+.miniCorner small {
+  font-size: 9.5px;
+  letter-spacing: .04em;
+  text-transform: none;
+  opacity: .8;
+}
+
+.miniSpan {
+  display: grid;
+  align-content: center;
+  padding: 12px 0;
+}
+
+.miniYear[data-under] {
+  margin: 0;
+}
+
+
+.miniYear[data-under] .miniLines {
+  gap: 3px;
+}
+
+/* Tall edge arrows: pills that span every row of the timeline. */
+.edgeArrow[data-tall] {
+  top: 48px;
+  bottom: 8px;
+  width: 30px;
+  height: auto;
+  transform: none;
+  border-radius: 999px;
+  background: #2a2a2f;
+}
+
+.edgeArrow[data-tall][data-side="left"] {
+  left: 8px;
+}
+
+.edgeArrow[data-tall][data-side="right"] {
+  right: 8px;
+}
+
+/* Slim: the same pills at rest, narrow and dim so they stay off the episode marks. */
+.edgeArrow[data-slim] {
+  width: 18px;
+  border-color: rgba(255, 255, 255, .07);
+  background: rgba(255, 255, 255, .05);
+  box-shadow: none;
+}
+
+.sketch .edgeArrow[data-slim] svg {
+  width: 14px;
+  height: 14px;
+  opacity: .55;
+}
+
+.edgeArrow[data-slim][data-side="left"] {
+  left: 6px;
+}
+
+.edgeArrow[data-slim][data-side="right"] {
+  right: 6px;
+}
+
+.edgeArrow[data-slim][data-near] {
+  border-color: rgba(255, 255, 255, .22);
+  background: #2f2f35;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .45);
+}
+
+.sketch .edgeArrow[data-slim][data-near] svg {
+  opacity: 1;
+}
+
+.edgeArrow[data-slim] em {
+  right: 28px;
+}
+
+/* Side columns: a gutter each side of the timeline, outside the rows. The gutters are drawn as
+   borders, so everything positioned by percentage still measures the timeline alone. */
+.sketch[data-gutters] {
+  --gutter: 36px;
+}
+
+.sketch[data-gutters] .axis,
+.sketch[data-gutters] .track {
+  border-right: var(--gutter) solid #0f0f11;
+  border-left: var(--gutter) solid #0f0f11;
+}
+
+.sketch[data-gutters] .overlay {
+  right: var(--gutter);
+  left: calc(var(--series-col) + var(--gutter));
+}
+
+.sketch[data-gutters] .miniSpan {
+  padding-right: var(--gutter);
+  padding-left: var(--gutter);
+}
+
+/* Each side column is one solid button, as tall as the board, with no pill inside it. */
+.edgeArrow[data-gutter] {
+  top: 0;
+  bottom: 0;
+  width: var(--gutter);
+  border: 0;
+  border-radius: 0;
+  background: #26262b;
+  box-shadow: none;
+}
+
+.edgeArrow[data-gutter][data-side="left"] {
+  left: calc(var(--gutter) * -1);
+  border-right: 1px solid rgba(255, 255, 255, .1);
+}
+
+.edgeArrow[data-gutter][data-side="right"] {
+  right: calc(var(--gutter) * -1);
+  border-left: 1px solid rgba(255, 255, 255, .1);
+}
+
+.edgeArrow[data-gutter][data-near] {
+  background: #3a3a42;
+}
+
+.edgeArrow[data-gutter] em {
+  right: calc(var(--gutter) + 10px);
+}
+
+/* Year view while its box is being dragged. */
+.miniGhost {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border: 1px dashed rgba(237, 237, 238, .3);
+  border-radius: 3px;
+}
+
+.miniWindow[data-dragging] {
+  background: rgba(237, 237, 238, .26);
+  box-shadow: inset 0 0 0 1.5px var(--ink);
+}
+
+.miniWindow em {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 5px 9px;
+  border-radius: 8px;
+  background: var(--ink);
+  color: #0c0c0d;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* ── Span button and list ── */
+.spanButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 38px;
+  padding: 0 10px 0 12px;
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, .03);
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.spanButton[data-open] {
+  border-color: rgba(255, 255, 255, .3);
+  background: rgba(255, 255, 255, .08);
+}
+
+.spanList {
+  position: absolute;
+  z-index: 5;
+  width: 220px;
+  padding: 6px;
+  border: 1px solid rgba(255, 255, 255, .12);
+  border-radius: 12px;
+  background: #1c1c20;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, .55);
+}
+
+.spanList svg {
+  width: 16px;
+  height: 16px;
+}
+
+.spanList ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.spanList li,
+.spanList footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 10px;
+  border-radius: 8px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.spanList li[data-active] {
+  background: rgba(237, 237, 238, .1);
+  color: var(--ink);
+}
+
+.spanList footer {
+  justify-content: flex-start;
+  margin-top: 4px;
+  border-top: 1px solid var(--edge);
+  border-radius: 0;
+  color: var(--ink);
+}
+
+.spanList[data-sheet] {
+  right: 0;
+  bottom: 0;
+  left: 0;
+  width: auto;
+  padding: 18px 12px 26px;
+  border-radius: 22px 22px 0 0;
+}
+
+.spanList[data-sheet]::before {
+  content: "";
+  display: block;
+  width: 36px;
+  height: 4px;
+  margin: -8px auto 14px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, .25);
+}
+
+.spanList[data-sheet] strong {
+  display: block;
+  padding: 0 10px 8px;
+  font-size: 15px;
+}
+
+.spanList[data-sheet] li,
+.spanList[data-sheet] footer {
+  min-height: 44px;
+  font-size: 15px;
+}
+
+/* ── Phone ── */
+.pair {
+  display: flex;
+  align-items: flex-start;
+  gap: 56px;
+}
+
+.phoneFigure {
+  margin: 0;
+}
+
+.phoneFigure figcaption {
+  margin-top: 14px;
+  color: var(--muted, #9a9aa1);
+  font-size: 14px;
+  text-align: center;
+}
+
+.phone {
+  --ink: #ededee;
+  --muted: #9a9aa1;
+  --subtle: #6e6e76;
+  --edge: rgba(255, 255, 255, .075);
+  position: relative;
+  color: var(--ink);
+  font-family: var(--wl-sans), Geist, "Helvetica Neue", Arial, sans-serif;
+  overflow: hidden;
+  width: 403px;
+  padding: 22px 14px 40px;
+  border: 1px solid rgba(255, 255, 255, .16);
+  border-radius: 44px;
+  background: #0c0c0d;
+}
+
+.sketch[data-device="phone"] {
+  --series-col: 52px;
+  --row-h: 48px;
+  width: 375px;
+  gap: 12px;
+}
+
+.sketch[data-device="phone"] .toolbar {
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.sketch[data-device="phone"] .title strong {
+  font-size: 18px;
+}
+
+.sketch[data-device="phone"] .controls {
+  width: 100%;
+}
+
+.sketch[data-device="phone"] .slider {
+  flex: 1;
+}
+
+.sketch[data-device="phone"] .sliderTrack {
+  flex: 1;
+  width: auto;
+}
+
+.sketch[data-device="phone"] .series {
+  grid-template-columns: 26px;
+  padding: 0 13px;
+}
+
+.sketch[data-device="phone"] .series strong {
+  display: none;
+}
+
+.sketch[data-device="phone"] .corner {
+  padding: 0;
+  font-size: 0;
+}
+
+.sketch[data-device="phone"] .edgeArrow {
+  width: 44px;
+  height: 44px;
+}
+
+/* A fingertip, with a trail showing which way it moves. */
+.finger {
+  position: absolute;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.finger i {
+  position: relative;
+  width: 34px;
+  height: 34px;
+  border: 2px solid rgba(255, 255, 255, .8);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .22);
+}
+
+.finger i::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 70px;
+  height: 2px;
+  background: linear-gradient(to right, rgba(255, 255, 255, .55), transparent);
+}
+
+.finger[data-direction="left"] i::after {
+  left: 100%;
+}
+
+.finger[data-direction="right"] i::after {
+  right: 100%;
+  background: linear-gradient(to left, rgba(255, 255, 255, .55), transparent);
+}
+
+.finger em {
+  margin-left: 70px;
+  padding: 5px 9px;
+  border-radius: 8px;
+  background: #2a2a2f;
+  font-size: 12px;
+  font-style: normal;
+  white-space: nowrap;
+}
+
+/* ── Device matrix ── */
+.matrix {
+  --ink: #ededee;
+  --muted: #9a9aa1;
+  --subtle: #6e6e76;
+  --edge: rgba(255, 255, 255, .075);
+  --board: #141416;
+  display: grid;
+  color: var(--ink);
+  font-family: var(--wl-sans), Geist, "Helvetica Neue", Arial, sans-serif;
+  width: 960px;
+  overflow: hidden;
+  border: 1px solid var(--edge);
+  border-radius: 16px;
+  background: var(--board);
+  font-size: 13px;
+}
+
+.matrix > strong {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--edge);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.matrixRow {
+  display: contents;
+}
+
+.matrixRow > * {
+  display: flex;
+  gap: 9px;
+  align-items: flex-start;
+  padding: 14px 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, .05);
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+.matrixRow b {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.matrixRow b em {
+  color: var(--subtle);
+  font-family: var(--wl-mono), "Geist Mono", ui-monospace, monospace;
+  font-size: 11px;
+  font-style: normal;
+  line-height: 1.7;
+}
+
+.matrix i {
+  flex-shrink: 0;
+  width: 10px;
+  height: 10px;
+  margin-top: 4px;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+}
+
+.matrix [data-fit="good"] i {
+  background: var(--ink);
+}
+
+.matrix [data-fit="partial"] i {
+  background: linear-gradient(to right, var(--ink) 50%, transparent 50%);
+}
+
+.matrix [data-fit="poor"] i {
+  border-color: var(--subtle);
+}
+
+.matrix footer {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 24px;
+  padding: 14px 16px;
+  color: var(--subtle);
+  font-size: 12px;
+}
+
+.matrix footer span {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.matrix footer i {
+  margin-top: 0;
+}
+
+/* ── Unified marks, carried back from the phone ── */
+
+.goo {
+  position: absolute;
+  inset: 0;
+  filter: url(#wl-goo-desktop);
+}
+
+.goo .rail {
+  height: 5px;
+  background: #6c6c74;
+}
+
+.goo .mark {
+  border: 0;
+  background: #6c6c74;
+}
+
+.hole,
+.todayMark {
+  position: absolute;
+  top: 50%;
+  z-index: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 999px;
+}
+
+.hole {
+  background: var(--board);
+}
+
+.todayMark {
+  background: var(--ink);
+}

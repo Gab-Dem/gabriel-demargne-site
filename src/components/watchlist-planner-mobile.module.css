@@ -1,0 +1,2004 @@
+/* Phone sketches for the planner deep dive. 375pt wide, 17pt body, 44pt targets, 24pt margin. */
+.phones {
+  display: flex;
+  justify-content: center;
+  gap: 72px;
+  width: 960px;
+}
+
+.figure {
+  display: grid;
+  gap: 16px;
+  margin: 0;
+}
+
+.figure figcaption {
+  color: #9a9aa1;
+  font: 500 15px/1.3 var(--wl-sans), Geist, "Helvetica Neue", Arial, sans-serif;
+  text-align: center;
+}
+
+.phone {
+  --ink: #ededee;
+  --muted: #9a9aa1;
+  --subtle: #6e6e76;
+  --edge: rgba(255, 255, 255, .09);
+  --margin: 24px;
+  position: relative;
+  width: 375px;
+  height: 812px;
+  overflow: hidden;
+  border-radius: 46px;
+  background: #141416;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, .16), 0 0 0 9px #1c1c20, 0 0 0 10px rgba(255, 255, 255, .08);
+  color: var(--ink);
+  font: 400 17px/1.3 var(--wl-sans), Geist, "Helvetica Neue", Arial, sans-serif;
+}
+
+.phone svg {
+  width: 20px;
+  height: 20px;
+}
+
+.screen {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: 50px auto minmax(0, 1fr);
+  transition: transform .2s;
+}
+
+/* A sheet is open: the screen behind zooms out, moves down and dims. */
+.screen[data-dimmed] {
+  transform: scale(.94) translateY(10px);
+  border-radius: 28px;
+  overflow: hidden;
+  filter: brightness(.45);
+}
+
+.status {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 30px 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.status i {
+  width: 24px;
+  height: 11px;
+  border: 1.5px solid rgba(237, 237, 238, .6);
+  border-radius: 4px;
+  background: linear-gradient(var(--ink), var(--ink)) left / 70% 100% no-repeat;
+  background-clip: content-box;
+  padding: 1px;
+}
+
+.top {
+  display: grid;
+  gap: 14px;
+  padding: 10px var(--margin) 14px;
+}
+
+.top h4 {
+  margin: 0;
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: -.03em;
+}
+
+.modes {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  height: 44px;
+  padding: 4px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, .06);
+}
+
+.modes span {
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+  color: var(--muted);
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.modes span[data-active] {
+  background: #2c2c31;
+  color: var(--ink);
+}
+
+.content {
+  position: relative;
+  overflow: hidden;
+  padding-bottom: 100px;
+}
+
+/* Floating bar: four destinations, each a 44pt target. */
+.tabBar {
+  position: absolute;
+  right: var(--margin);
+  bottom: 26px;
+  left: var(--margin);
+  z-index: 5;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  height: 60px;
+  padding: 8px;
+  border: 1px solid rgba(255, 255, 255, .1);
+  border-radius: 999px;
+  background: #222226;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, .5);
+}
+
+.tabBar span {
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  color: var(--muted);
+}
+
+.tabBar span[data-active] {
+  background: var(--ink);
+  color: #0c0c0d;
+}
+
+.phone .tabBar svg {
+  width: 22px;
+  height: 22px;
+}
+
+/* ── Shared parts ── */
+.rangeRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 44px;
+  padding: 0 var(--margin);
+}
+
+.rangeRow strong {
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -.02em;
+}
+
+.spanPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 44px;
+  padding: 0 10px 0 14px;
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.phone .spanPill svg {
+  width: 16px;
+  height: 16px;
+  color: var(--muted);
+}
+
+.todayPill {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 44px;
+  padding: 0 16px 0 10px;
+  transform: translateX(-50%);
+  border-radius: 999px;
+  background: var(--ink);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, .5);
+  color: #0c0c0d;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.line {
+  position: absolute;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .22);
+}
+
+.line[data-faint] {
+  background: rgba(255, 255, 255, .1);
+}
+
+.dot {
+  position: absolute;
+  z-index: 1;
+  width: 12px;
+  height: 12px;
+  transform: translate(-50%, -50%);
+  border: 2px solid #8a8a92;
+  border-radius: 999px;
+  background: #141416;
+}
+
+.dot[data-out] {
+  border-color: var(--ink);
+  background: var(--ink);
+}
+
+/* ── 5A: rows ── */
+.rowsPlanner {
+  display: grid;
+  gap: 4px;
+}
+
+.weekAxis {
+  position: relative;
+  height: 26px;
+  /* Lines up with the rails, which start after the poster column. */
+  margin: 0 var(--margin) 0 calc(var(--margin) + 42px);
+  border-bottom: 1px solid var(--edge);
+}
+
+.weekAxis span {
+  position: absolute;
+  top: 2px;
+  color: var(--muted);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.rows {
+  display: grid;
+  margin: 0;
+  padding: 0 var(--margin);
+  list-style: none;
+}
+
+.rows li {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr);
+  gap: 2px 12px;
+  align-items: center;
+  padding: 12px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, .06);
+}
+
+/* The poster sits beside both lines, so every rail starts at the same left edge. */
+.rows li img {
+  grid-row: span 2;
+}
+
+.rows .rail {
+  grid-column: 2;
+}
+
+.rows img,
+.month img {
+  width: 30px;
+  height: 44px;
+  border-radius: 5px;
+  object-fit: cover;
+}
+
+.rows strong,
+.month li strong {
+  overflow: hidden;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -.01em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rows strong em,
+.month li strong em {
+  color: var(--subtle);
+  font: 500 13px/1 var(--wl-mono), "Geist Mono", ui-monospace, monospace;
+}
+
+.rail {
+  position: relative;
+  grid-column: 1 / -1;
+  height: 22px;
+}
+
+.rail .line {
+  top: 50%;
+  height: 4px;
+  transform: translateY(-50%);
+}
+
+.rail .dot {
+  top: 50%;
+}
+
+.rail .dot[data-double] {
+  width: 20px;
+}
+
+.todayTick {
+  position: absolute;
+  top: -2px;
+  bottom: -2px;
+  z-index: 2;
+  width: 2px;
+  transform: translateX(-50%);
+  border-radius: 2px;
+  background: var(--ink);
+}
+
+.stepBar {
+  position: absolute;
+  right: var(--margin);
+  bottom: 98px;
+  left: var(--margin);
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 8px;
+  height: 44px;
+}
+
+.stepBar span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 0 14px;
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+  background: #1b1b1f;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.stepBar span[data-quiet] {
+  color: var(--subtle);
+}
+
+/* ── 5B: lanes ── */
+.lanesPlanner {
+  --gutter: 64px;
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr);
+  height: 100%;
+}
+
+.laneHeads,
+.laneGrid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  margin: 0 var(--margin) 0 calc(var(--margin) + var(--gutter));
+}
+
+.laneHeads {
+  padding: 8px 0 10px;
+  border-bottom: 1px solid var(--edge);
+}
+
+.laneHeads span {
+  display: grid;
+  place-items: center;
+  min-height: 52px;
+}
+
+.laneHeads img {
+  width: 34px;
+  height: 50px;
+  border-radius: 6px;
+  object-fit: cover;
+}
+
+.lanes {
+  position: relative;
+  height: 400px;
+  margin-top: 14px;
+}
+
+.laneGrid {
+  position: absolute;
+  inset: 0;
+}
+
+.lane {
+  position: relative;
+}
+
+.lane .line {
+  left: 50%;
+  width: 4px;
+  transform: translateX(-50%);
+}
+
+.lane .dot {
+  left: 50%;
+}
+
+.lane .dot[data-double] {
+  height: 20px;
+}
+
+.weekLine {
+  position: absolute;
+  right: var(--margin);
+  left: var(--margin);
+  height: 1px;
+  background: rgba(255, 255, 255, .06);
+}
+
+.weekLine em {
+  position: absolute;
+  top: -9px;
+  left: 0;
+  padding-right: 8px;
+  background: #141416;
+  color: var(--muted);
+  font-size: 13px;
+  font-style: normal;
+}
+
+.todayLine {
+  position: absolute;
+  right: var(--margin);
+  left: var(--margin);
+  z-index: 2;
+  height: 2px;
+  background: var(--ink);
+}
+
+.todayLine span {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  padding: 4px 8px;
+  transform: translateY(-50%);
+  border-radius: 999px;
+  background: var(--ink);
+  color: #0c0c0d;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* ── 5C: months ── */
+.monthsPlanner {
+  display: grid;
+  gap: 28px;
+  padding: 4px var(--margin) 0;
+}
+
+/* The chip floats over the list, just above the bottom bar, clear of the month headings. */
+.monthsPlanner .todayPill {
+  top: auto;
+  bottom: 100px;
+}
+
+.month header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--edge);
+}
+
+.month h5 {
+  margin: 0;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 22px;
+  line-height: 1.2;
+  font-weight: 700;
+  letter-spacing: -.02em;
+}
+
+.month h5 em {
+  color: var(--subtle);
+  font-style: normal;
+  font-weight: 500;
+}
+
+.month header span,
+.month p {
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.month p {
+  margin: 14px 0 0;
+}
+
+.month ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.month li {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr);
+  gap: 2px 12px;
+  padding: 12px 0 8px;
+  border-bottom: 1px solid rgba(255, 255, 255, .06);
+}
+
+.month li img {
+  grid-row: span 2;
+}
+
+.month li small {
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.month .rail {
+  margin-top: 4px;
+}
+
+/* ── Sheet ── */
+.sheet {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 8;
+  padding: 8px var(--margin) 34px;
+  border-radius: 28px 28px 0 0;
+  background: #222226;
+  box-shadow: 0 -20px 50px rgba(0, 0, 0, .5);
+}
+
+.handle {
+  display: block;
+  width: 40px;
+  height: 5px;
+  margin: 0 auto 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .25);
+}
+
+.sheet header {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  height: 44px;
+  font-size: 17px;
+}
+
+.sheet header span {
+  color: var(--muted);
+}
+
+.sheet ul {
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sheet li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 50px;
+  border-bottom: 1px solid rgba(255, 255, 255, .07);
+}
+
+.sheet li[data-active] {
+  font-weight: 600;
+}
+
+.sheet footer {
+  display: grid;
+  place-items: center;
+  height: 50px;
+  margin-top: 14px;
+  border-radius: 14px;
+  background: var(--ink);
+  color: #0c0c0d;
+  font-weight: 600;
+}
+
+/* ── Second pass: answers ── */
+.titleRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 44px;
+}
+
+.chartButton {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+}
+
+.answers {
+  display: grid;
+  gap: 26px;
+  padding: 2px var(--margin) 0;
+}
+
+.summary {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -.02em;
+  line-height: 1.25;
+}
+
+.answers h5 {
+  margin: 0 0 4px;
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.lead {
+  margin: 4px 0 0;
+  font-size: 17px;
+  line-height: 1.35;
+}
+
+.answers ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.answers li {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) auto;
+  gap: 2px 14px;
+  align-items: center;
+  min-height: 44px;
+  padding: 12px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, .06);
+}
+
+.answers li img {
+  grid-row: span 3;
+  align-self: start;
+  width: 40px;
+  height: 58px;
+  border-radius: 6px;
+  object-fit: cover;
+}
+
+.answers li strong {
+  grid-column: 2 / -1;
+  overflow: hidden;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -.01em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.answers li strong em {
+  color: var(--subtle);
+  font: 500 13px/1 var(--wl-mono), "Geist Mono", ui-monospace, monospace;
+}
+
+.answers li small {
+  grid-column: 2 / -1;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.answers li .progress {
+  grid-column: 2;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .12);
+}
+
+.progress i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--ink);
+}
+
+.answers li small.count {
+  grid-column: 3;
+  font-size: 13px;
+}
+
+/* Busy weeks: a number on every bar, so the chart backs the sentence above it. */
+.busy {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 6px;
+  height: 150px;
+  margin-top: 16px;
+}
+
+.busy span {
+  display: grid;
+  grid-template-rows: 18px minmax(0, 1fr) 20px;
+  gap: 4px;
+  justify-items: center;
+}
+
+.busy b {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.busy i {
+  align-self: end;
+  width: 100%;
+  min-height: 2px;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, .16);
+}
+
+.busy em {
+  color: var(--muted);
+  font-size: 12px;
+  font-style: normal;
+  white-space: nowrap;
+}
+
+.busy span[data-busiest] i {
+  background: var(--ink);
+}
+
+.busy span[data-busiest] b {
+  color: var(--ink);
+}
+
+.wideButton,
+.primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 50px;
+  border-radius: 14px;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.wideButton {
+  border: 1px solid rgba(255, 255, 255, .16);
+}
+
+.primary {
+  padding: 0 24px;
+  background: var(--ink);
+  color: #0c0c0d;
+}
+
+/* Season sheet */
+.sheet[data-tall] {
+  padding-bottom: 30px;
+}
+
+.sheetShow {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  gap: 2px 14px;
+  align-items: center;
+  padding: 12px 0 4px;
+}
+
+.sheetShow img {
+  grid-row: span 2;
+  width: 44px;
+  height: 64px;
+  border-radius: 6px;
+  object-fit: cover;
+}
+
+.sheetShow strong {
+  align-self: end;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -.02em;
+}
+
+.sheetShow small {
+  align-self: start;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.seasonRail {
+  padding: 14px 6px 4px;
+}
+
+.seasonRail .dot {
+  background: #222226;
+}
+
+.seasonRail .dot[data-out] {
+  background: var(--ink);
+}
+
+.railEnds {
+  display: flex;
+  justify-content: space-between;
+  margin: 4px -6px 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.sheet .episodes {
+  margin-top: 10px;
+}
+
+.sheet .episodes li {
+  justify-content: flex-start;
+  gap: 14px;
+  height: 46px;
+}
+
+.episodes b {
+  width: 34px;
+  color: var(--muted);
+  font: 500 13px/1 var(--wl-mono), "Geist Mono", ui-monospace, monospace;
+}
+
+.episodes em {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 15px;
+  font-style: normal;
+}
+
+/* Landscape chart */
+.phone[data-landscape] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  width: 812px;
+  height: 375px;
+  padding: 0 54px 18px;
+}
+
+.chartTop {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 60px;
+}
+
+.chartTop strong {
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -.02em;
+}
+
+.chartTop small {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.chartClose {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-left: -10px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, .08);
+}
+
+.chart {
+  --name: 232px;
+  position: relative;
+  display: grid;
+  grid-template-rows: 26px repeat(5, 1fr);
+}
+
+.chartAxis {
+  position: relative;
+  margin-left: var(--name);
+  border-bottom: 1px solid var(--edge);
+}
+
+.chartAxis span {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  padding-left: 8px;
+  border-left: 1px solid var(--edge);
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.chartRow {
+  display: grid;
+  grid-template-columns: var(--name) minmax(0, 1fr);
+  align-items: center;
+  border-bottom: 1px solid rgba(255, 255, 255, .06);
+}
+
+.chartRow strong {
+  overflow: hidden;
+  padding-right: 12px;
+  font-size: 17px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chartRow .rail {
+  grid-column: auto;
+}
+
+.dot[data-small] {
+  width: 9px;
+  height: 9px;
+  border-width: 1.5px;
+}
+
+/* Covers the timeline column only, so the today line is placed as a share of it. */
+.chartOverlay {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: var(--name);
+  pointer-events: none;
+}
+
+.chartToday {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1.5px;
+  background: var(--ink);
+}
+
+.chartToday span {
+  position: absolute;
+  top: 2px;
+  padding: 3px 7px;
+  transform: translateX(-50%);
+  border-radius: 999px;
+  background: var(--ink);
+  color: #0c0c0d;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+/* Empty state */
+.state {
+  display: grid;
+  justify-items: start;
+  gap: 14px;
+  padding: 90px var(--margin) 0;
+}
+
+.state strong {
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -.03em;
+  line-height: 1.15;
+}
+
+.state p {
+  margin: 0 0 10px;
+  color: var(--muted);
+  font-size: 17px;
+  line-height: 1.4;
+}
+
+/* ── Third pass: the table on a phone ── */
+.tablePlanner {
+  position: relative;
+  display: grid;
+  gap: 6px;
+  height: 100%;
+  align-content: start;
+}
+
+.table {
+  position: relative;
+  margin: 0 var(--margin);
+}
+
+/* Week columns and the today line run behind every row, as on desktop. */
+.tableGrid {
+  position: absolute;
+  inset: 24px 0 0;
+  pointer-events: none;
+}
+
+.tableGrid i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-left: 1px solid rgba(255, 255, 255, .05);
+}
+
+.tableGrid i[data-selected] {
+  border: 1px solid rgba(255, 255, 255, .5);
+  border-radius: 6px;
+  background: rgba(255, 255, 255, .08);
+}
+
+.tableToday {
+  position: absolute;
+  top: -4px;
+  bottom: 0;
+  z-index: 3;
+  width: 2px;
+  transform: translateX(-50%);
+  background: var(--ink);
+}
+
+.tableToday span {
+  position: absolute;
+  bottom: -22px;
+  left: -4px;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: var(--ink);
+  color: #0c0c0d;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.tableAxis {
+  position: relative;
+  height: 24px;
+  border-bottom: 1px solid var(--edge);
+}
+
+.tableAxis span {
+  position: absolute;
+  top: 2px;
+  padding-left: 5px;
+  border-left: 1px solid rgba(255, 255, 255, .25);
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 20px;
+  white-space: nowrap;
+}
+
+.tableBusy {
+  display: flex;
+  height: 48px;
+  padding: 4px 0 0;
+  border-bottom: 1px solid var(--edge);
+}
+
+.tableBusy span {
+  display: grid;
+  flex: 1;
+  grid-template-rows: 16px minmax(0, 1fr);
+  justify-items: center;
+  padding: 0 3px;
+}
+
+.tableBusy b {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+}
+
+.tableBusy i {
+  align-self: end;
+  width: 100%;
+  min-height: 2px;
+  border-radius: 3px 3px 0 0;
+  background: rgba(255, 255, 255, .16);
+}
+
+.tableBusy span[data-busiest] i,
+.tableBusy span[data-selected] i {
+  background: var(--ink);
+}
+
+.tableBusy span[data-busiest] b,
+.tableBusy span[data-selected] b {
+  color: var(--ink);
+}
+
+.tableRows {
+  position: relative;
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tableRows li {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr) auto;
+  gap: 4px 8px;
+  align-items: center;
+  padding: 7px 0 5px;
+  border-bottom: 1px solid rgba(255, 255, 255, .06);
+}
+
+/* Posters and words sit above the today line and the tapped week. */
+.tableRows img,
+.tableRows strong,
+.tableRows small {
+  position: relative;
+  z-index: 4;
+}
+
+.tableRows img {
+  width: 20px;
+  height: 28px;
+  border-radius: 4px;
+  object-fit: cover;
+}
+
+/* Titles sit on the page colour so the week lines do not run through the words. */
+.tableRows strong {
+  overflow: hidden;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -.01em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tableWords {
+  color: var(--muted);
+  font-size: 15px;
+  white-space: nowrap;
+}
+
+.tableRows .rail {
+  height: 22px;
+}
+
+.tableRows .line[data-open-left] {
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+
+.tableRows .line[data-open-right] {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+.yearStrip {
+  display: grid;
+  gap: 4px;
+  margin: 26px var(--margin) 0;
+}
+
+.yearStrip span {
+  display: flex;
+  justify-content: space-between;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.yearStrip small {
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.yearStrip div {
+  position: relative;
+  height: 40px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, .04);
+}
+
+.yearStrip i {
+  position: absolute;
+  height: 3px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, .35);
+}
+
+.yearStrip u {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  transform: translateX(-50%);
+  background: var(--ink);
+}
+
+.yearStrip b {
+  position: absolute;
+  top: -2px;
+  bottom: -2px;
+  border: 2px solid var(--ink);
+  border-radius: 7px;
+  background: rgba(255, 255, 255, .1);
+}
+
+/* Sits on the empty right end of the last rail, inside the table. */
+.todayPill[data-low] {
+  top: auto;
+  right: 0;
+  bottom: 2px;
+  left: auto;
+  height: 36px;
+  transform: none;
+}
+
+.sheet[data-week] {
+  padding-bottom: 28px;
+}
+
+.weekLead {
+  margin: 0;
+  color: var(--muted);
+  font-size: 15px;
+  text-align: center;
+}
+
+.sheet .weekList li {
+  justify-content: flex-start;
+  gap: 14px;
+  height: 44px;
+}
+
+.weekList b {
+  width: 58px;
+  color: var(--muted);
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.weekList span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.weekList em {
+  margin-left: auto;
+  color: var(--muted);
+  font: 500 13px/1 var(--wl-mono), "Geist Mono", ui-monospace, monospace;
+}
+
+/* ── Fourth pass: covers and marks only ── */
+.coverTable {
+  --gutter: 52px;
+  position: relative;
+  margin: 0 var(--margin);
+}
+
+/* The plot starts after the cover column; week lines and today run through every row. */
+.coverPlot {
+  position: absolute;
+  inset: 24px 0 0 var(--gutter);
+  pointer-events: none;
+}
+
+.coverPlot i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-left: 1px solid rgba(255, 255, 255, .05);
+}
+
+.coverAxis {
+  position: relative;
+  height: 24px;
+  margin-left: var(--gutter);
+  overflow: hidden;
+  border-bottom: 1px solid var(--edge);
+}
+
+.coverAxis span {
+  position: absolute;
+  top: 2px;
+  padding-left: 5px;
+  border-left: 1px solid rgba(255, 255, 255, .25);
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 20px;
+  white-space: nowrap;
+}
+
+.coverRows {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* 68pt rows: a cover and a rail, nothing else. */
+.coverRows li {
+  position: relative;
+  display: grid;
+  align-items: center;
+  height: 68px;
+  padding-left: var(--gutter);
+  border-bottom: 1px solid rgba(255, 255, 255, .06);
+}
+
+.coverRows img {
+  position: absolute;
+  top: 4px;
+  left: 0;
+  z-index: 4;
+  width: 40px;
+  height: 60px;
+  border-radius: 6px;
+  object-fit: cover;
+}
+
+/* A cover on the rail sits just before the season's first mark. */
+.coverRows .rail img {
+  top: 50%;
+  margin-left: -12px;
+  transform: translate(-100%, -50%);
+}
+
+.coverRows .rail {
+  grid-column: auto;
+  height: 22px;
+}
+
+.coverRows .line[data-open-left] {
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+
+/* Bars: one solid shape per season, bright up to today, a notch per episode. */
+.coverTable[data-marks="bar"] .line {
+  height: 14px;
+  background: rgba(255, 255, 255, .16);
+}
+
+.coverTable[data-marks="bar"] .line[data-out] {
+  background: rgba(255, 255, 255, .7);
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+.coverTable[data-marks="bar"] .dot {
+  width: 2px;
+  height: 14px;
+  border: 0;
+  border-radius: 0;
+  background: rgba(255, 255, 255, .55);
+}
+
+.coverTable[data-marks="bar"] .dot[data-out] {
+  background: #141416;
+}
+
+.coverTable[data-marks="bar"] .dot[data-double] {
+  width: 5px;
+}
+
+/* Dots: no rail at all. */
+.coverTable[data-marks="dots"] .dot {
+  width: 10px;
+  height: 10px;
+}
+
+.coverTable[data-marks="dots"] .dot[data-double] {
+  width: 18px;
+}
+
+/* Stacked covers: each leans back a little and the next one overlaps its foot, so a row
+   needs only 44pt. A tapped row opens flat and shows its title. */
+.coverTable[data-stacked] .coverRows li {
+  height: 44px;
+  border-bottom: 0;
+}
+
+/* No ruled lines and no row backgrounds, open row included: only covers and rails. */
+
+.coverTable[data-stacked] .coverPlot i {
+  display: none;
+}
+
+.coverTable[data-stacked] .coverAxis {
+  border-bottom: 0;
+}
+
+
+
+.coverTable[data-stacked] .coverRows img {
+  top: 2px;
+  transform: perspective(200px) rotateX(-36deg);
+  transform-origin: 50% 0;
+  box-shadow: 0 -3px 8px rgba(0, 0, 0, .55), 0 0 0 1px rgba(255, 255, 255, .08);
+}
+
+.coverTable[data-stacked] .coverRows li[data-expanded] {
+  align-content: center;
+  gap: 4px;
+  height: 76px;
+}
+
+.coverTable[data-stacked] li[data-expanded] strong {
+  background: none;
+}
+
+/* Month strips run from the month label down through every row. */
+.coverPlot u {
+  position: absolute;
+  top: -24px;
+  bottom: 0;
+  background: rgba(255, 255, 255, .055);
+}
+
+.coverTable[data-stacked] .coverAxis span {
+  border-left: 0;
+}
+
+.coverTable[data-stacked] .dot:not([data-out]) {
+  background: #1b1b1e;
+}
+
+.coverTable[data-stacked] .coverRows li[data-expanded] img {
+  top: 8px;
+  transform: none;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, .6), 0 0 0 1px rgba(255, 255, 255, .14);
+}
+
+/* The title sits on the row colour so the today line does not run through it. */
+.coverRows li strong {
+  position: relative;
+  z-index: 4;
+  justify-self: start;
+  max-width: 100%;
+  padding-right: 8px;
+  background: #1b1b1e;
+  overflow: hidden;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -.01em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.coverRows li strong em {
+  color: var(--subtle);
+  font: 500 13px/1 var(--wl-mono), "Geist Mono", ui-monospace, monospace;
+}
+
+/* A season that began before the view keeps its rail running under its cover. A season that
+   starts after today, or a double bill, begins at its first episode. Strike is the only double
+   bill in the data and it starts after today, so one rule covers both for now. */
+.coverTable[data-stacked] .line[data-open-left] {
+  box-sizing: content-box;
+  margin-left: -44px;
+  padding-right: 44px;
+}
+
+/* With one row open, the others step back. */
+.coverTable[data-stacked] .coverRows:has(li[data-expanded]) li:not([data-expanded]) {
+  opacity: .32;
+}
+
+/* The open row gets room above and below, so it lifts out of the stack. */
+.coverTable[data-stacked] .coverRows li[data-expanded] {
+  margin: 14px 0;
+}
+
+/* Invisible: gives the board's callout the first two covers to outline together. */
+.overlapMark {
+  position: absolute;
+  top: 24px;
+  left: -3px;
+  width: 46px;
+  height: 90px;
+  pointer-events: none;
+}
+
+/* ── Mobile direction: the stacked design after a UI pass, with the reduced controls ── */
+
+/* Week ticks under the month labels: enough to place a mark in its week, with no ruled lines. */
+.coverTable[data-pass] .coverPlot i {
+  display: block;
+  bottom: auto;
+  height: 5px;
+  border-left-color: rgba(255, 255, 255, .28);
+}
+
+/* A season with nothing in view keeps its place in the stack but steps back. */
+.coverTable[data-pass] .coverRows li[data-idle] {
+  opacity: .32;
+}
+
+/* Title and the way into the show, on one line. The halo keeps the today line off the letters. */
+.openHead {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.coverRows .openHead strong {
+  padding-right: 0;
+  -webkit-text-stroke: 5px #17171a;
+  paint-order: stroke fill;
+}
+
+.coverRows .openHead strong em {
+  -webkit-text-stroke: 0;
+}
+
+.openHead span {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 2px;
+  height: 30px;
+  padding: 0 6px 0 12px;
+  border-radius: 999px;
+  background: #2c2c31;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.phone .openHead svg {
+  width: 16px;
+  height: 16px;
+  color: var(--muted);
+}
+
+/* Today floats above the tab bar once it has left the view, on the side it went. */
+.todayPill[data-float] {
+  top: auto;
+  bottom: 10px;
+}
+
+.todayPill[data-float][data-side="right"] {
+  padding: 0 10px 0 16px;
+}
+
+/* ── The bottom of the chart: four ways to end it ── */
+
+/* Fade: the month strips run down the screen and dissolve just above the tab bar, so they
+   never pass under the controls. Today is given as a date. */
+.coverTable[data-bottom="fade"] .coverPlot u {
+  bottom: -235px;
+  mask-image: linear-gradient(#000 calc(100% - 120px), transparent);
+}
+
+/* Full: the strips run to the foot of the screen, under the tab bar. The chart has no edge. */
+.coverTable[data-bottom="full"] .coverPlot u {
+  bottom: -400px;
+}
+
+/* Months below: the labels and week ticks move to the foot, nearer the thumb. */
+.coverTable[data-bottom="months"] {
+  display: flex;
+  flex-direction: column;
+}
+
+.coverTable[data-bottom="months"] .coverAxis {
+  order: 2;
+}
+
+.coverTable[data-bottom="months"] .coverPlot {
+  inset: 0 0 24px var(--gutter);
+}
+
+.coverTable[data-bottom="months"] .coverPlot u {
+  top: 0;
+  bottom: -24px;
+}
+
+.coverTable[data-bottom="months"] .coverPlot i {
+  display: none;
+}
+
+/* The today line runs down through the month labels and is named under them. */
+.coverTable[data-bottom="months"] .tableToday {
+  bottom: -24px;
+}
+
+/* Weeks below: a rule closes the chart and each week's first day is written under it. */
+.coverTable[data-bottom="weeks"] .coverRows {
+  border-bottom: 1px solid rgba(255, 255, 255, .22);
+}
+
+.coverTable[data-bottom="weeks"] .coverPlot {
+  bottom: 22px;
+}
+
+/* The today line stops at the rule; its label sits under the week dates. */
+.coverTable[data-bottom="weeks"] .tableToday span {
+  bottom: -44px;
+}
+
+.coverWeeks {
+  position: relative;
+  height: 22px;
+  margin-left: var(--gutter);
+}
+
+.coverWeeks span {
+  position: absolute;
+  top: 5px;
+  width: 22px;
+  transform: translateX(-2px);
+  color: var(--muted);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  line-height: 14px;
+}
+
+.tableToday span {
+  white-space: nowrap;
+}
+
+/* ── The tops of the month strips: four ways to begin them ── */
+
+/* Fade: the strip dissolves upward as it does downward, so it has no edge at either end. */
+.coverTable[data-top="fade"] .coverPlot u {
+  top: -46px;
+  mask-image: linear-gradient(transparent, #000 34px, #000 calc(100% - 120px), transparent);
+}
+
+/* Round: a soft corner, so each strip reads as a tab holding its month. */
+.coverTable[data-top="round"] .coverPlot u {
+  border-radius: 10px 10px 0 0;
+}
+
+/* Cap: the label sits in a brighter band, a header for the column under it. */
+.coverTable[data-top="cap"] .coverPlot u {
+  border-radius: 6px 6px 0 0;
+}
+
+.coverTable[data-top="cap"] .coverPlot u::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 24px;
+  border-radius: 6px 6px 0 0;
+  background: rgba(255, 255, 255, .09);
+}
+
+/* Below: labels stay on the page colour and the strips begin with the rows. */
+.coverTable[data-top="below"] .coverPlot u {
+  top: 0;
+}
+
+/* The table starts lower: air between the controls and the months. The fade still ends just
+   above the tab bar, so its reach shortens by the same amount (and again when a row is open). */
+.coverTable[data-lower] {
+  --reach: 199px;
+  margin-top: 36px;
+}
+
+.coverTable[data-lower]:has(li[data-expanded]) {
+  --reach: 139px;
+}
+
+.coverTable[data-lower][data-bottom="fade"] .coverPlot u {
+  bottom: calc(-1 * var(--reach));
+}
+
+/* Spread: the upper section gets room. The table sits further below the controls, the month
+   tabs are taller with the label set in from the edge, and the first row starts after a gap. */
+.coverTable[data-spread] {
+  --reach: 177px;
+  margin-top: 28px;
+}
+
+.coverTable[data-spread]:has(li[data-expanded]) {
+  --reach: 117px;
+}
+
+.coverTable[data-spread] .coverAxis {
+  height: 40px;
+}
+
+.coverTable[data-spread] .coverAxis span {
+  top: 9px;
+  padding-left: 10px;
+  font-size: 14px;
+}
+
+.coverTable[data-spread] .coverPlot {
+  top: 40px;
+}
+
+.coverTable[data-spread] .coverPlot u {
+  top: -40px;
+  border-radius: 12px 12px 0 0;
+}
+
+.coverTable[data-spread][data-bottom="fade"] .coverPlot u {
+  bottom: calc(-1 * var(--reach));
+}
+
+.coverTable[data-spread] .coverRows {
+  padding-top: 14px;
+}
+
+/* ── Second UI pass: controls by the thumb ── */
+
+/* Span is three choices, so it is a segmented control and not a button plus a sheet. It sits
+   above the tab bar with Today beside it when today is off screen. */
+.spanBar {
+  position: absolute;
+  right: var(--margin);
+  bottom: 8px;
+  left: var(--margin);
+  z-index: 4;
+  display: flex;
+  gap: 8px;
+  height: 44px;
+}
+
+.spanSeg {
+  display: grid;
+  flex: 1;
+  grid-template-columns: repeat(3, 1fr);
+  padding: 4px;
+  border-radius: 12px;
+  background: #1f1f23;
+}
+
+.spanSeg span {
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+  color: var(--muted);
+  font-size: 15px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.spanSeg span[data-active] {
+  background: #2c2c31;
+  color: var(--ink);
+}
+
+.spanToday {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 2px;
+  padding: 0 14px 0 8px;
+  border-radius: 12px;
+  background: var(--ink);
+  color: #0c0c0d;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.phone .spanToday svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* The fade ends above the bar. */
+.coverTable[data-pass2] {
+  --reach: 113px;
+}
+
+.coverTable[data-pass2]:has(li[data-expanded]) {
+  --reach: 53px;
+}
+
+/* The today label is quieter: the white line already says where today is. */
+.coverTable[data-pass2] .tableToday span {
+  left: 0;
+  border: 1px solid rgba(255, 255, 255, .22);
+  background: #1f1f23;
+  color: var(--ink);
+  font-weight: 500;
+  transform: translateX(-50%);
+}
+
+/* Higher: the gap under the dates is halved, from 28pt to 14pt. The fade gains what it gives. */
+.coverTable[data-higher] {
+  --reach: 127px;
+  margin-top: 14px;
+}
+
+.coverTable[data-higher]:has(li[data-expanded]) {
+  --reach: 67px;
+}
+
+/* ── Phase 6: the rest of the screens, on the settled design ── */
+
+/* Six months: weekly marks would touch, so they shrink and lose their outline weight. */
+.coverTable[data-dense] .dot {
+  width: 8px;
+  height: 8px;
+  border-width: 1.5px;
+}
+
+.coverTable[data-dense] .dot[data-double] {
+  width: 13px;
+}
+
+.coverTable[data-dense] .coverPlot i {
+  display: none;
+}
+
+/* Loading: the stack and rails as placeholders, in the places the real ones will take. */
+.coverRows li[data-skeleton] i {
+  position: absolute;
+  top: 2px;
+  left: 0;
+  width: 40px;
+  height: 60px;
+  transform: perspective(200px) rotateX(-36deg);
+  transform-origin: 50% 0;
+  border-radius: 6px;
+  background: #2a2a2f;
+  box-shadow: 0 -3px 8px rgba(0, 0, 0, .55);
+}
+
+.coverRows li[data-skeleton] b {
+  height: 6px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #26262b, #34343a 50%, #26262b);
+}
+
+/* Empty and error: the months stay, and the message sits where the rows would be. */
+.tableMessage {
+  position: relative;
+  z-index: 4;
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+  min-height: 220px;
+  padding: 34px 16px 0 calc(var(--gutter) + 14px);
+}
+
+.tableMessage strong {
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -.02em;
+}
+
+.tableMessage p {
+  margin: 0 0 8px;
+  color: var(--muted);
+  font-size: 17px;
+  line-height: 1.35;
+}
+
+.tableMessage .primary {
+  justify-self: start;
+  padding: 0 22px;
+}
+
+.tableHint {
+  position: relative;
+  z-index: 4;
+  margin: 26px 0 0 var(--gutter);
+  padding-left: 14px;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+/* Motion frames: three smaller phones in a row. */
+.phones[data-frames] {
+  gap: 36px;
+}
+
+.phones[data-frames] .figure {
+  zoom: .78;
+}
+
+.phones[data-frames] figcaption {
+  font-size: 19px;
+}
+
+/* The open row halfway through opening. */
+.coverTable[data-stacked] .coverRows li[data-expanded="mid"] {
+  height: 60px;
+  margin: 7px 0;
+}
+
+.coverTable[data-stacked] .coverRows li[data-expanded="mid"] img {
+  top: 4px;
+  transform: perspective(200px) rotateX(-18deg);
+  transform-origin: 50% 0;
+}
+
+.coverRows li[data-expanded="mid"] .openHead {
+  opacity: .4;
+}
+
+.coverTable[data-stacked] .coverRows:has(li[data-expanded="mid"]) li:not([data-expanded]) {
+  opacity: .66;
+}
+
+.coverTable[data-higher]:has(li[data-expanded="mid"]) {
+  --reach: 97px;
+}
+
+/* ── Marks: white is kept for today ── */
+
+/* Grey: released episodes are solid grey, upcoming ones are rings, today's is white. */
+.coverTable[data-today-marks="grey"] .dot[data-out] {
+  border-color: #77777f;
+  background: #77777f;
+}
+
+/* Rail: every episode is a ring. The rail is brighter up to today, and that says released. */
+.coverTable[data-today-marks="rail"] .dot[data-out] {
+  border-color: #c9c9ce;
+  background: #1b1b1e;
+}
+
+.coverTable[data-today-marks="rail"] .line[data-out] {
+  background: rgba(255, 255, 255, .62);
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+.coverTable[data-today-marks] .dot[data-today] {
+  width: 14px;
+  height: 14px;
+  border-color: var(--ink);
+  background: var(--ink);
+}
+
+/* ── Unified marks: rail and dots are one shape ── */
+
+/* Rail and every dot are drawn solid in one grey and passed through a soften-and-sharpen
+   filter, which rounds the corners where a dot meets the rail. Upcoming episodes then get a
+   hole, and today's gets a white dot on top. */
+.goo {
+  position: absolute;
+  inset: -6px 0;
+  filter: url(#wl-goo);
+}
+
+.goo .line {
+  height: 5px;
+  background: #6c6c74;
+}
+
+.coverTable .goo .dot,
+.coverTable[data-stacked] .goo .dot:not([data-out]) {
+  width: 13px;
+  height: 13px;
+  border: 0;
+  background: #6c6c74;
+}
+
+.coverTable .goo .dot[data-double],
+.coverTable[data-stacked] .goo .dot[data-double]:not([data-out]) {
+  width: 21px;
+}
+
+.hole,
+.todayDot {
+  position: absolute;
+  top: 50%;
+  z-index: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 999px;
+}
+
+.hole {
+  width: 7px;
+  height: 7px;
+  background: #1b1b1e;
+}
+
+.hole[data-double] {
+  width: 15px;
+}
+
+.todayDot {
+  width: 14px;
+  height: 14px;
+  background: var(--ink);
+}
